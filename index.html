@@ -2688,6 +2688,33 @@
             return desc;
         }
 
+        // Minuteur : la durée est annoncée dans le texte du gage (FR et NL pour l'instant).
+        // Si le texte cite déjà une durée, on ne l'ajoute pas une deuxième fois ; si elle diffère
+        // du minuteur, on la corrige pour que le texte et le chrono disent la même chose.
+        const TIMER_WORDS = {
+            fr: { re: /(\d+)\s*(secondes?|sec\.?|minutes?|min\.?)(?![a-zà-ÿ])/i, sec: ["seconde", "secondes"], min: ["minute", "minutes"], during: "Pendant" },
+            nl: { re: /(\d+)\s*(seconden?|sec\.?|minuten?|minuut|min\.?)(?![a-z])/i, sec: ["seconde", "seconden"], min: ["minuut", "minuten"], during: "Gedurende" }
+        };
+        function formatDuration(seconds, lang) {
+            const w = TIMER_WORDS[lang];
+            const m = Math.floor(seconds / 60), s = seconds % 60;
+            if (m === 0) return `${s} ${w.sec[s > 1 ? 1 : 0]}`;
+            const mins = `${m} ${w.min[m > 1 ? 1 : 0]}`;
+            return s ? `${mins} ${s}` : mins;
+        }
+        function announceTimer(desc, seconds, lang) {
+            const w = TIMER_WORDS[lang];
+            if (!w || !(seconds > 0)) return desc;
+            const found = desc.match(w.re);
+            if (found) {
+                const unit = found[2].toLowerCase();
+                const cited = /^m/.test(unit) ? Number(found[1]) * 60 : Number(found[1]);
+                return cited === seconds ? desc : desc.replace(w.re, formatDuration(seconds, lang));
+            }
+            const end = /[.!?…]$/.test(desc.trim()) ? "" : ".";
+            return `${desc.trim()}${end} ⏱ ${w.during} ${formatDuration(seconds, lang)}.`;
+        }
+
         // « Pour qui » : Elle = gage réservé à une joueuse, Lui = à un joueur, Tous = n'importe qui
         function challengeFitsPlayer(ch, player) {
             if (!ch.who || ch.who === "tous") return true;
@@ -3966,7 +3993,7 @@
             // Mise à jour synchrone Mobile (Bottom Sheet) & iPad (Split View)
             document.getElementById("dock-challenge-icon").textContent = icon;
 
-            const desc = formatArrowText(fillTenueTokens(txt.desc, resolved.subs), category, txt.lang);
+            const desc = announceTimer(formatArrowText(fillTenueTokens(txt.desc, resolved.subs), category, txt.lang), challenge.time, txt.lang);
             ["mobile", "ipad"].forEach(view => {
                 const badgeEl = document.getElementById(`challenge-badge-${view}`);
                 const titleEl = document.getElementById(`challenge-title-${view}`);
