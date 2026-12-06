@@ -118,6 +118,15 @@
             transform: scale(0.95);
             filter: brightness(0.94);
         }
+        .roll-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.1; text-align: left; }
+        .roll-name { font-size: 1rem; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .roll-action { font-size: 0.72rem; font-weight: 600; opacity: 0.8; white-space: nowrap; }
+        .roll-action:empty { display: none; }
+        .roll-avatar {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 1.65rem; height: 1.65rem; border-radius: 9999px; flex-shrink: 0;
+            font-size: 0.95rem; line-height: 1;
+        }
         .btn-rosegold:disabled {
             opacity: 0.45;
             cursor: not-allowed;
@@ -432,7 +441,7 @@
                     </div>
                     <div class="flex-1 flex flex-col gap-1.5">
                         <button id="btn-roll-ipad" onclick="handleRollDice()" class="btn-rosegold w-full py-3 px-4 rounded-2xl text-sm tracking-wide flex items-center justify-center gap-2">
-                            <span>🎲</span> <span data-i18n="dice.roll">Lancer le dé</span>
+                            <span class="roll-avatar">🎲</span> <span class="roll-text"><span id="btn-roll-label-ipad" class="roll-name">Lancer le dé</span><span class="roll-action"></span></span>
                         </button>
                         <p id="status-message-ipad" class="text-[11px] text-center text-rose-200/85">
                             Tour de Elle (🌹)
@@ -497,7 +506,7 @@
             <!-- Bouton principal Lancer le dé -->
             <div class="flex-1 flex flex-col gap-1 min-w-0">
                 <button id="btn-roll-mobile" onclick="handleRollDice()" class="btn-rosegold w-full py-3 px-4 rounded-2xl text-sm tracking-wide flex items-center justify-center gap-2">
-                    <span>🎲</span> <span id="btn-roll-label-mobile">Lancer • Elle</span>
+                    <span class="roll-avatar">🎲</span> <span class="roll-text"><span id="btn-roll-label-mobile" class="roll-name">Lancer le dé</span><span class="roll-action"></span></span>
                 </button>
                 <p id="status-message-mobile" class="text-[11px] text-center text-rose-200/85 truncate">
                     Que le désir guide vos pas...
@@ -751,7 +760,7 @@
                 "cam.global": "Vue globale", "cam.zoomPawn": "🔍 Zoom pion",
                 "board.hint": "Pincez pour zoomer • Glissez pour explorer • Double-tap : vue globale",
                 "board.start": "Départ", "board.ecstasy": "L'EXTASE 💋",
-                "dice.roll": "Lancer le dé", "dice.rollShort": "Lancer • {name}",
+                "dice.roll": "Lancer le dé", "dice.rollShort": "Lancer • {name}", "dice.rollPlayer": "{name}, lance le dé !", "dice.rollAction": "lance le dé",
                 "status.turn": "Tour de {name} ({avatar})",
                 "status.rolling": "{name} lance le dé...",
                 "status.rolled": "{name} obtient {roll} !",
@@ -841,7 +850,7 @@
                 "cam.global": "Volledig bord", "cam.zoomPawn": "🔍 Zoom op pion",
                 "board.hint": "Knijp om te zoomen • Veeg om te verkennen • Dubbeltik: volledig bord",
                 "board.start": "Start", "board.ecstasy": "EXTASE 💋",
-                "dice.roll": "Gooi de dobbelsteen", "dice.rollShort": "Gooien • {name}",
+                "dice.roll": "Gooi de dobbelsteen", "dice.rollShort": "Gooien • {name}", "dice.rollPlayer": "{name}, gooi de dobbelsteen!", "dice.rollAction": "gooi de dobbelsteen",
                 "status.turn": "{name} is aan de beurt ({avatar})",
                 "status.rolling": "{name} gooit de dobbelsteen...",
                 "status.rolled": "{name} gooit {roll}!",
@@ -930,7 +939,7 @@
                 "cam.global": "Full view", "cam.zoomPawn": "🔍 Zoom on pawn",
                 "board.hint": "Pinch to zoom • Drag to explore • Double-tap: full view",
                 "board.start": "Start", "board.ecstasy": "ECSTASY 💋",
-                "dice.roll": "Roll the die", "dice.rollShort": "Roll • {name}",
+                "dice.roll": "Roll the die", "dice.rollShort": "Roll • {name}", "dice.rollPlayer": "{name}, roll the die!", "dice.rollAction": "roll the die",
                 "status.turn": "Turn: {name} ({avatar})",
                 "status.rolling": "{name} rolls the die...",
                 "status.rolled": "{name} rolls a {roll}!",
@@ -1019,7 +1028,7 @@
                 "cam.global": "Gesamtansicht", "cam.zoomPawn": "🔍 Zoom auf Figur",
                 "board.hint": "Zum Zoomen zusammenziehen • Wischen zum Erkunden • Doppeltippen: Gesamtansicht",
                 "board.start": "Start", "board.ecstasy": "EKSTASE 💋",
-                "dice.roll": "Würfeln", "dice.rollShort": "Würfeln • {name}",
+                "dice.roll": "Würfeln", "dice.rollShort": "Würfeln • {name}", "dice.rollPlayer": "{name}, wirf den Würfel!", "dice.rollAction": "wirf den Würfel",
                 "status.turn": "{name} ist dran ({avatar})",
                 "status.rolling": "{name} würfelt...",
                 "status.rolled": "{name} würfelt eine {roll}!",
@@ -1109,7 +1118,7 @@
                 "cam.global": "Vista general", "cam.zoomPawn": "🔍 Zoom ficha",
                 "board.hint": "Pellizca para hacer zoom • Desliza para explorar • Doble toque: vista general",
                 "board.start": "Salida", "board.ecstasy": "ÉXTASIS 💋",
-                "dice.roll": "Tirar el dado", "dice.rollShort": "Tirar • {name}",
+                "dice.roll": "Tirar el dado", "dice.rollShort": "Tirar • {name}", "dice.rollPlayer": "¡{name}, tira el dado!", "dice.rollAction": "tira el dado",
                 "status.turn": "Turno de {name} ({avatar})",
                 "status.rolling": "{name} tira el dado...",
                 "status.rolled": "¡{name} saca un {roll}!",
@@ -1198,7 +1207,7 @@
                 "cam.global": "Vista geral", "cam.zoomPawn": "🔍 Zoom no peão",
                 "board.hint": "Aperta para fazer zoom • Desliza para explorar • Toque duplo: vista geral",
                 "board.start": "Partida", "board.ecstasy": "ÊXTASE 💋",
-                "dice.roll": "Lançar o dado", "dice.rollShort": "Lançar • {name}",
+                "dice.roll": "Lançar o dado", "dice.rollShort": "Lançar • {name}", "dice.rollPlayer": "{name}, lança o dado!", "dice.rollAction": "lança o dado",
                 "status.turn": "Vez de {name} ({avatar})",
                 "status.rolling": "{name} lança o dado...",
                 "status.rolled": "{name} tira {roll}!",
@@ -1287,7 +1296,7 @@
                 "cam.global": "Vista d'insieme", "cam.zoomPawn": "🔍 Zoom pedina",
                 "board.hint": "Pizzica per lo zoom • Scorri per esplorare • Doppio tocco: vista d'insieme",
                 "board.start": "Partenza", "board.ecstasy": "L'ESTASI 💋",
-                "dice.roll": "Lancia il dado", "dice.rollShort": "Lancia • {name}",
+                "dice.roll": "Lancia il dado", "dice.rollShort": "Lancia • {name}", "dice.rollPlayer": "{name}, lancia il dado!", "dice.rollAction": "lancia il dado",
                 "status.turn": "Tocca a {name} ({avatar})",
                 "status.rolling": "{name} lancia il dado...",
                 "status.rolled": "{name} fa {roll}!",
@@ -1376,7 +1385,7 @@
                 "cam.global": "Cała plansza", "cam.zoomPawn": "🔍 Zoom na pionek",
                 "board.hint": "Zsuń palce, by przybliżyć • Przesuń, by zwiedzać • Podwójne stuknięcie: cała plansza",
                 "board.start": "Start", "board.ecstasy": "EKSTAZA 💋",
-                "dice.roll": "Rzuć kostką", "dice.rollShort": "Rzut • {name}",
+                "dice.roll": "Rzuć kostką", "dice.rollShort": "Rzut • {name}", "dice.rollPlayer": "{name}, rzuć kostką!", "dice.rollAction": "rzuć kostką",
                 "status.turn": "Kolej: {name} ({avatar})",
                 "status.rolling": "{name} rzuca kostką...",
                 "status.rolled": "{name} wyrzuca {roll}!",
@@ -1466,7 +1475,7 @@
                 "cam.global": "全体表示", "cam.zoomPawn": "🔍 コマにズーム",
                 "board.hint": "ピンチでズーム • スワイプで移動 • ダブルタップ：全体表示",
                 "board.start": "スタート", "board.ecstasy": "エクスタシー 💋",
-                "dice.roll": "サイコロを振る", "dice.rollShort": "振る • {name}",
+                "dice.roll": "サイコロを振る", "dice.rollShort": "振る • {name}", "dice.rollPlayer": "{name}、サイコロを振って！", "dice.rollAction": "サイコロを振って",
                 "status.turn": "{name}の番です（{avatar}）",
                 "status.rolling": "{name}がサイコロを振っています...",
                 "status.rolled": "{name}は{roll}！",
@@ -3316,6 +3325,27 @@
             if (i) i.textContent = text;
         }
 
+        // Bouton du dé : prénom du joueur dont c'est le tour, avec son pion et sa couleur
+        function updateRollButtons(player, idx) {
+            const col = PLAYER_COLORS[idx % PLAYER_COLORS.length];
+            ["mobile", "ipad"].forEach(k => {
+                const btn = document.getElementById("btn-roll-" + k);
+                const label = document.getElementById("btn-roll-label-" + k);
+                if (!btn || !label) return;
+                label.textContent = player.name;
+                const action = btn.querySelector(".roll-action");
+                if (action) action.textContent = t("dice.rollAction");
+                btn.setAttribute("aria-label", t("dice.rollPlayer", { name: player.name }));
+                const av = btn.querySelector(".roll-avatar");
+                if (av) {
+                    av.textContent = player.avatar;
+                    av.style.background = col.base;
+                    av.style.boxShadow = `0 0 0 2px ${col.aura}`;
+                }
+                btn.style.boxShadow = `0 0 0 3px ${col.aura}, 0 6px 20px rgba(232, 165, 152, 0.35)`;
+            });
+        }
+
         function setRollButtonsDisabled(disabled) {
             const bm = document.getElementById("btn-roll-mobile");
             const bi = document.getElementById("btn-roll-ipad");
@@ -3765,8 +3795,7 @@
             });
 
             const activeP = state.players[state.currentPlayerIdx];
-            const rollLabel = document.getElementById("btn-roll-label-mobile");
-            if (rollLabel) rollLabel.textContent = t("dice.rollShort", { name: activeP.name });
+            updateRollButtons(activeP, state.currentPlayerIdx);
         }
 
         function renderTenuesModal() {
