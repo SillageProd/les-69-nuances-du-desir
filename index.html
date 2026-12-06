@@ -262,7 +262,7 @@
         @media (max-height: 700px) { .wear-hint { display: none; } .wear-chip { min-height: 3.1rem; padding: 0.3rem 0.2rem; } .wear-chip .wear-ico { font-size: 1.1rem; } }
         @media (max-height: 620px) { #wear-box { padding: 0.9rem; } #wear-box h2 { font-size: 1.6rem; } #wear-intro { font-size: 0.65rem; margin-bottom: 0.4rem; }
             .wear-chip { min-height: 2.8rem; } }
-        @media (max-height: 450px) and (min-width: 560px) { .wear-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } #wear-player { margin: 0; font-size: 0.95rem; } #wear-box { max-width: 52rem; } }
+        @media (max-height: 450px) and (min-width: 560px) { .wear-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } #wear-box { max-width: 52rem; } }
         @media (max-width: 360px) { #wear-count { display: none; } }
         .tenue-edit { margin-top: 0.55rem; font-size: 0.72rem; font-weight: 700; color: #f3d5b5; }
         .menu-pill.off { background: rgba(255, 255, 255, 0.1); color: rgba(254, 205, 211, 0.7); }
@@ -752,10 +752,9 @@
     <div id="modal-wear" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
         <div id="wear-box" class="ios-glass rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-[#f3d5b5]/40 shadow-2xl max-h-[92dvh] flex flex-col">
             <div class="flex items-center justify-between mb-1 shrink-0">
-                <h2 class="font-serif-luxury text-3xl font-bold text-[#f3d5b5]" data-i18n="wear.title">Ce que je porte</h2>
-                <span id="wear-step" class="menu-pill"></span>
+                <h2 id="wear-title" class="font-serif-luxury text-3xl font-bold text-[#f3d5b5] min-w-0 leading-tight"></h2>
+                <span id="wear-step" class="menu-pill shrink-0 ml-2"></span>
             </div>
-            <div id="wear-player" class="flex items-center gap-2 mt-1 mb-2 shrink-0 text-white font-bold text-lg"></div>
             <p id="wear-intro" class="text-xs text-rose-200/80 mb-3 shrink-0"></p>
             <div id="wear-grid" class="wear-grid overflow-y-auto min-h-0 pr-0.5 -mr-0.5"></div>
             <p class="wear-hint text-[11px] text-rose-200/60 mt-2 shrink-0 italic" data-i18n="wear.hint">Le jeu fait tomber d'abord les chaussures et les vêtements du dessus, puis les sous-vêtements.</p>
@@ -1636,7 +1635,7 @@
                     dessous: { f: ["Culotte / string", "culotte", "f"], h: ["Boxer / slip", "boxer", "m"] }
                 },
                 ui: {
-                    "wear.title": "Ce que je porte",
+                    "wear.title": "Ce que {name} porte", "wear.titleV": "Ce qu'{name} porte",
                     "wear.intro": "{name}, touche les vêtements que tu portes vraiment ce soir. Le jeu suivra ton déshabillage pièce par pièce.",
                     "wear.hint": "Le jeu fait tomber d'abord les chaussures et les vêtements du dessus, puis les sous-vêtements.",
                     "wear.count": "{n} cochés", "wear.none": "Rien de coché : déjà nu·e ?",
@@ -1657,7 +1656,7 @@
                     dessous: { f: ["Slipje / string", "slipje"], h: ["Boxer / slip", "boxer"] }
                 },
                 ui: {
-                    "wear.title": "Wat ik draag",
+                    "wear.title": "Wat {name} draagt",
                     "wear.intro": "{name}, tik op de kleren die je vanavond echt draagt. Het spel volgt hoe je je stuk voor stuk uitkleedt.",
                     "wear.hint": "Eerst gaan de schoenen en de bovenste kleren uit, daarna het ondergoed.",
                     "wear.count": "{n} aangeduid", "wear.none": "Niets aangeduid: al naakt?",
@@ -2935,7 +2934,7 @@
         // Les cases 1 à 68 sont des tuiles contiguës le long de ce ruban, la case 69 est le cœur central.
         const SVG_NS = "http://www.w3.org/2000/svg";
         // VERSION DE L'APP : à augmenter à chaque développement (affichée en bas de l'accueil et du Menu)
-        const APP_VERSION = "1.8";
+        const APP_VERSION = "1.9";
         const APP_VERSION_DATE = "06/12/2026";
         function showAppVersion() {
             document.querySelectorAll(".app-version").forEach(el => { el.textContent = `v${APP_VERSION} · ${APP_VERSION_DATE}`; });
@@ -4376,14 +4375,9 @@
             const sx = sexKey(p);
             const draft = wearFlow.draft[i];
             document.getElementById("wear-box").style.borderColor = PLAYER_COLORS[i].aura;
-            const head = document.getElementById("wear-player");
-            head.innerHTML = "";
-            const av = document.createElement("span");
-            av.className = "text-2xl";
-            av.textContent = p.avatar;
-            const nm = document.createElement("span");
-            nm.textContent = p.name;
-            head.append(av, nm);
+            // Titre « 🌹 Ce que Léa porte » (« Ce qu'Anna porte » devant une voyelle)
+            const vowel = /^[aeiouyàâäéèêëîïôöûüœæ]/i.test(p.name) && langPack().ui["wear.titleV"] !== undefined;
+            document.getElementById("wear-title").textContent = `${p.avatar} ${t(vowel ? "wear.titleV" : "wear.title", { name: p.name })}`;
             const step = document.getElementById("wear-step");
             step.textContent = `${wearFlow.step + 1} / ${wearFlow.idx.length}`;
             step.style.visibility = wearFlow.idx.length > 1 ? "visible" : "hidden";
