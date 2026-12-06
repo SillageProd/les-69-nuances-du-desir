@@ -2688,6 +2688,33 @@
             return desc;
         }
 
+        // Minuteur : la durée est annoncée dans le texte du gage (FR et NL pour l'instant).
+        // Si le texte cite déjà une durée, on ne l'ajoute pas une deuxième fois ; si elle diffère
+        // du minuteur, on la corrige pour que le texte et le chrono disent la même chose.
+        const TIMER_WORDS = {
+            fr: { re: /(\d+)\s*(secondes?|sec\.?|minutes?|min\.?)(?![a-zà-ÿ])/i, sec: ["seconde", "secondes"], min: ["minute", "minutes"], during: "Pendant" },
+            nl: { re: /(\d+)\s*(seconden?|sec\.?|minuten?|minuut|min\.?)(?![a-z])/i, sec: ["seconde", "seconden"], min: ["minuut", "minuten"], during: "Gedurende" }
+        };
+        function formatDuration(seconds, lang) {
+            const w = TIMER_WORDS[lang];
+            const m = Math.floor(seconds / 60), s = seconds % 60;
+            if (m === 0) return `${s} ${w.sec[s > 1 ? 1 : 0]}`;
+            const mins = `${m} ${w.min[m > 1 ? 1 : 0]}`;
+            return s ? `${mins} ${s}` : mins;
+        }
+        function announceTimer(desc, seconds, lang) {
+            const w = TIMER_WORDS[lang];
+            if (!w || !(seconds > 0)) return desc;
+            const found = desc.match(w.re);
+            if (found) {
+                const unit = found[2].toLowerCase();
+                const cited = /^m/.test(unit) ? Number(found[1]) * 60 : Number(found[1]);
+                return cited === seconds ? desc : desc.replace(w.re, formatDuration(seconds, lang));
+            }
+            const end = /[.!?…]$/.test(desc.trim()) ? "" : ".";
+            return `${desc.trim()}${end} ⏱ ${w.during} ${formatDuration(seconds, lang)}.`;
+        }
+
         // « Pour qui » : Elle = gage réservé à une joueuse, Lui = à un joueur, Tous = n'importe qui
         function challengeFitsPlayer(ch, player) {
             if (!ch.who || ch.who === "tous") return true;
@@ -2908,7 +2935,7 @@
         // Les cases 1 à 68 sont des tuiles contiguës le long de ce ruban, la case 69 est le cœur central.
         const SVG_NS = "http://www.w3.org/2000/svg";
         // VERSION DE L'APP : à augmenter à chaque développement (affichée en bas de l'accueil et du Menu)
-        const APP_VERSION = "1.6";
+        const APP_VERSION = "1.7";
         const APP_VERSION_DATE = "06/12/2026";
         function showAppVersion() {
             document.querySelectorAll(".app-version").forEach(el => { el.textContent = `v${APP_VERSION} · ${APP_VERSION_DATE}`; });
@@ -3977,7 +4004,7 @@
             // Mise à jour synchrone Mobile (Bottom Sheet) & iPad (Split View)
             document.getElementById("dock-challenge-icon").textContent = icon;
 
-            const desc = formatArrowText(fillTenueTokens(txt.desc, resolved.subs), category, txt.lang);
+            const desc = announceTimer(formatArrowText(fillTenueTokens(txt.desc, resolved.subs), category, txt.lang), challenge.time, txt.lang);
             ["mobile", "ipad"].forEach(view => {
                 const badgeEl = document.getElementById(`challenge-badge-${view}`);
                 const titleEl = document.getElementById(`challenge-title-${view}`);
