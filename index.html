@@ -2935,7 +2935,7 @@
         // Les cases 1 à 68 sont des tuiles contiguës le long de ce ruban, la case 69 est le cœur central.
         const SVG_NS = "http://www.w3.org/2000/svg";
         // VERSION DE L'APP : à augmenter à chaque développement (affichée en bas de l'accueil et du Menu)
-        const APP_VERSION = "1.7";
+        const APP_VERSION = "1.8";
         const APP_VERSION_DATE = "06/12/2026";
         function showAppVersion() {
             document.querySelectorAll(".app-version").forEach(el => { el.textContent = `v${APP_VERSION} · ${APP_VERSION_DATE}`; });
@@ -3105,14 +3105,6 @@
             return { fill: i % 2 ? "url(#tileDefault)" : "url(#tileDefaultAlt)", stroke: "rgba(232,165,152,0.75)", sw: 1.4 };
         }
 
-        function onCaseTap(i) {
-            return (e) => {
-                e.stopPropagation();
-                if (cam.moved > 8) return; // c'était un glissement, pas un tap
-                previewCaseChallenge(i);
-            };
-        }
-
         function renderBoard() {
             computeBoardGeometry();
 
@@ -3149,9 +3141,8 @@
                 const arrowInfo = BOARD_ARROWS.find(a => a.from === i);
                 const st = caseStyle(i);
 
+                // Les cases ne sont pas cliquables : seul le défi de la case où l'on tombe s'affiche
                 const g = svgEl("g", { id: `case-${i}`, class: "board-case" }, nodesLayer);
-                g.style.cursor = "pointer";
-                g.addEventListener("click", onCaseTap(i));
 
                 svgEl("polygon", {
                     points: tile.poly.map(p => p.map(v => v.toFixed(1)).join(",")).join(" "),
@@ -3183,8 +3174,6 @@
 
             // Case 69 : cœur central
             const g69 = svgEl("g", { id: `case-${TOTAL_CASES}`, class: "board-case" }, nodesLayer);
-            g69.style.cursor = "pointer";
-            g69.addEventListener("click", onCaseTap(TOTAL_CASES));
             const inner = svgEl("g", { class: "case-69-glow" }, g69);
             svgEl("path", {
                 d: HEART_SHAPE_D, fill: "url(#node69)", stroke: "#f3d5b5", "stroke-width": 9,
@@ -4036,15 +4025,6 @@
             });
         }
 
-        function previewCaseChallenge(caseNum) {
-            if (state.isMoving) return;
-            const special = SPECIAL_NODES[caseNum];
-            const arrow = BOARD_ARROWS.find(a => a.from === caseNum);
-            const cat = arrow ? arrow.type : (special ? special.type : "default");
-            displayChallengeForCase(caseNum, cat, state.players[state.currentPlayerIdx]);
-            if (window.innerWidth < 768) openChallengeSheet();
-        }
-
         function rerollChallengeOnly() {
             // Annule les vêtements notés par le gage remplacé ; le gage reste « sorti » s'il venait d'un vrai tour
             applyPendingTenue(false);
@@ -4593,7 +4573,6 @@
             localizeDefaultNames(state.players);
             saveStateToLocal();
             renderBoard();
-            if (typeof refreshCaseInteractivity === "function") refreshCaseInteractivity();
             renderTokens();
             updateUIPlayers();
             refreshMenu();
