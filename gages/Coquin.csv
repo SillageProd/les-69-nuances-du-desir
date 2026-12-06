@@ -34,7 +34,7 @@ C32,plus,Flèche avance,↗️,Accélération sensuelle,Tu bondis en avant ! Emb
 C33,plus,Flèche avance,↗️,Privilège,Tu avances ! Ton/ta partenaire retire {son vêtement}.,0,Tous,OUI,
 C34,plus,Flèche avance,↗️,Le trône,Tu avances : installe-toi confortablement et reçois des baisers sur le ventre.,20,Tous,OUI,
 C35,plus,Flèche avance,↗️,Joker coquin,Garde ce joker : tu pourras refuser un gage plus tard dans la partie.,0,Tous,OUI,
-C36,plus,Flèche avance,↗️,Aux commandes,"Tu avances ! Pendant 30 secondes, ton/ta partenaire fait exactement ce que tu lui dis (dans les limites de la carte).",30,Tous,OUI,
+C36,plus,Flèche avance,↗️,Aux commandes,"Tu avances ! Pendant 30 secondes, ton/ta partenaire fait exactement ce que tu lui dis (sans dépasser le niveau Coquin, et rien qui le/la mette mal à l'aise).",30,Tous,OUI,
 C37,minus,Flèche recul,↙️,Caprice coquin,Tu recules ! Retire {ton vêtement} ou laisse ton/ta partenaire te l'enlever.,0,Tous,OUI,
 C38,minus,Flèche recul,↙️,Pénitence sensuelle,"Pour ce recul, embrasse son ventre ou le bas de son dos.",15,Tous,OUI,
 C39,minus,Flèche recul,↙️,Petite fessée,Tu recules ! Reçois une petite fessée taquine.,0,Tous,OUI,
