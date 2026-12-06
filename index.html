@@ -1886,10 +1886,11 @@
             { name: "Joueur 4", sex: "h", avatar: "👑" }
         ];
         const PLAYER_COLORS = [
-            { base: "#881337", aura: "rgba(184, 29, 67, 0.88)" },
-            { base: "#78350f", aura: "rgba(120, 53, 15, 0.9)" },
-            { base: "#581c87", aura: "rgba(126, 34, 206, 0.85)" },
-            { base: "#134e4a", aura: "rgba(15, 118, 110, 0.85)" }
+            // Couleurs vives et bien différentes entre elles et du plateau bordeaux (rose, bleu, vert, jaune)
+            { base: "#ff3d9a", aura: "rgba(255, 61, 154, 0.9)" },
+            { base: "#2f80ff", aura: "rgba(47, 128, 255, 0.9)" },
+            { base: "#1fd16b", aura: "rgba(31, 209, 107, 0.9)" },
+            { base: "#ffc414", aura: "rgba(255, 196, 20, 0.9)" }
         ];
 
         // --- PIONS 3D : 8 figurines en relief (socle + forme), teintées à la couleur du joueur ---
@@ -1913,7 +1914,7 @@
         }
         function pawnShades(idx) {
             const b = PLAYER_COLORS[idx].base;
-            return { hi: mixColor(b, true, 0.78), light: mixColor(b, true, 0.5), mid: mixColor(b, true, 0.2), dark: mixColor(b, false, 0.3), deep: mixColor(b, false, 0.6) };
+            return { hi: mixColor(b, true, 0.7), light: mixColor(b, true, 0.32), mid: mixColor(b, true, 0), dark: mixColor(b, false, 0.32), deep: mixColor(b, false, 0.62) };
         }
         // Dégradés partagés (un jeu par couleur de joueur), dans un petit SVG invisible
         function ensurePawnDefs() {
@@ -1944,7 +1945,7 @@
                 pts.push([Math.cos(a) * rad, cy + Math.sin(a) * rad]);
             }
             const tones = [c.deep, c.dark, c.mid, c.light, c.hi];
-            let out = `<path d="M${pts.map(q => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" L")} Z" fill="${c.deep}" transform="translate(1.3,1.1)"/>`;
+            let out = `<path d="M${pts.map(q => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" L")} Z" fill="${c.deep}" stroke="#12040a" stroke-width="1.6" stroke-linejoin="round" transform="translate(1.3,1.1)"/>`;
             for (let k = 0; k < 10; k++) {
                 const a = pts[k], b = pts[(k + 1) % 10];
                 const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 - cy;
@@ -1961,17 +1962,17 @@
             const c = pawnShades(idx), R = `url(#pr${idx})`, L = `url(#pl${idx})`;
             const gloss = (x, y, rx, ry, rot = -25) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity="0.55" transform="rotate(${rot} ${x} ${y})"/>`;
             const stem = `<path d="M-2.6,4 L-2.6,-4 L2.6,-4 L2.6,4 Z" fill="${L}"/>`;
-            const rim = active ? "#fde047" : "rgba(243,213,181,0.75)";
+            const rim = active ? "#ffffff" : "rgba(18,4,10,0.85)";
             let f = "";
             switch (avatar) {
                 case "❤️": {
                     const d = "M0,-3 C-4,-6 -12.5,-11 -12.5,-18.5 C-12.5,-23.5 -8.5,-26.5 -4.8,-26.5 C-2.2,-26.5 -0.6,-25 0,-23.2 C0.6,-25 2.2,-26.5 4.8,-26.5 C8.5,-26.5 12.5,-23.5 12.5,-18.5 C12.5,-11 4,-6 0,-3 Z";
-                    f = stem + `<path d="${d}" fill="${c.deep}" transform="translate(1.4,1.2)"/><path d="${d}" fill="${R}"/>` + gloss(-6.5, -21, 3.2, 1.9);
+                    f = stem + `<path d="${d}" fill="${c.deep}" stroke="#12040a" stroke-width="1.6" stroke-linejoin="round" transform="translate(1.4,1.2)"/><path d="${d}" fill="${R}"/>` + gloss(-6.5, -21, 3.2, 1.9);
                     break;
                 }
                 case "🔥": {
                     const d = "M0,-28 C4,-21 11.5,-16 10.5,-8 C9.6,-1.5 5.2,2.5 0,2.5 C-5.2,2.5 -9.8,-1.5 -10.5,-8 C-11,-14 -5.5,-17 -3.2,-22.5 C-2,-18.5 0,-16.5 1.2,-15.2 C1.4,-19.5 0.4,-24 0,-28 Z";
-                    f = `<path d="${d}" fill="${c.deep}" transform="translate(1.3,1.1)"/><path d="${d}" fill="${R}"/><path d="${d}" fill="${c.hi}" opacity="0.75" transform="translate(0,1.4) scale(0.52)"/>` + gloss(-5.5, -10, 2.2, 3.4, 20);
+                    f = `<path d="${d}" fill="${c.deep}" stroke="#12040a" stroke-width="1.6" stroke-linejoin="round" transform="translate(1.3,1.1)"/><path d="${d}" fill="${R}"/><path d="${d}" fill="${c.hi}" opacity="0.75" transform="translate(0,1.4) scale(0.52)"/>` + gloss(-5.5, -10, 2.2, 3.4, 20);
                     break;
                 }
                 case "⭐":
@@ -1979,7 +1980,7 @@
                     break;
                 case "👑": {
                     const d = "M-10,2 L-11.8,-18.5 L-5.6,-10 L0,-23 L5.6,-10 L11.8,-18.5 L10,2 Z";
-                    f = `<path d="${d}" fill="${c.deep}" transform="translate(1.3,1)"/><path d="${d}" fill="${L}"/>` +
+                    f = `<path d="${d}" fill="${c.deep}" stroke="#12040a" stroke-width="1.6" stroke-linejoin="round" transform="translate(1.3,1)"/><path d="${d}" fill="${L}"/>` +
                         `<path d="M-10,2 L-10.4,-4.5 Q0,-1.8 10.4,-4.5 L10,2 Q0,4.6 -10,2 Z" fill="url(#pgold)"/>` +
                         `<circle cx="-11.8" cy="-18.5" r="2.1" fill="url(#pgold)"/><circle cx="0" cy="-23" r="2.4" fill="url(#pgold)"/><circle cx="11.8" cy="-18.5" r="2.1" fill="url(#pgold)"/>` +
                         `<circle cx="0" cy="-0.6" r="1.7" fill="${c.hi}" stroke="${c.dark}" stroke-width="0.5"/>` + gloss(-6.5, -10, 1.4, 4, 10);
@@ -1987,7 +1988,7 @@
                 }
                 case "💎":
                     f = `<path d="M-1.6,4 L-1.6,-2 L1.6,-2 L1.6,4 Z" fill="url(#pgold)"/>` +
-                        `<path d="M-11.5,-18 L-6,-25.5 L6,-25.5 L11.5,-18 L0,-1 Z" fill="${c.deep}" transform="translate(1.2,1)"/>` +
+                        `<path d="M-11.5,-18 L-6,-25.5 L6,-25.5 L11.5,-18 L0,-1 Z" fill="${c.deep}" stroke="#12040a" stroke-width="1.6" stroke-linejoin="round" transform="translate(1.2,1)"/>` +
                         `<path d="M-6,-25.5 L6,-25.5 L3,-18 L-3,-18 Z" fill="${c.hi}"/>` +
                         `<path d="M-11.5,-18 L-6,-25.5 L-3,-18 Z" fill="${c.light}"/>` +
                         `<path d="M6,-25.5 L11.5,-18 L3,-18 Z" fill="${c.dark}"/>` +
@@ -2004,7 +2005,7 @@
                     break;
                 case "🌙": {
                     const d = "M3.58,-25.46 A12,12 0 1 0 10.9,-8.98 A9.5,9.5 0 1 1 3.58,-25.46 Z";
-                    f = stem + `<path d="${d}" fill="${c.deep}" transform="translate(1.4,1.1)"/><path d="${d}" fill="${R}"/>` + gloss(-7, -16, 1.6, 4, 15);
+                    f = stem + `<path d="${d}" fill="${c.deep}" stroke="#12040a" stroke-width="1.6" stroke-linejoin="round" transform="translate(1.4,1.1)"/><path d="${d}" fill="${R}"/>` + gloss(-7, -16, 1.6, 4, 15);
                     break;
                 }
                 default: // ♟️ pion classique
@@ -3155,7 +3156,7 @@
         // Les cases 1 à 68 sont des tuiles contiguës le long de ce ruban, la case 69 est le cœur central.
         const SVG_NS = "http://www.w3.org/2000/svg";
         // VERSION DE L'APP : à augmenter à chaque développement (affichée en bas de l'accueil et du Menu)
-        const APP_VERSION = "1.19";
+        const APP_VERSION = "1.20";
         const APP_VERSION_DATE = "06/12/2026";
         function showAppVersion() {
             document.querySelectorAll(".app-version").forEach(el => { el.textContent = `v${APP_VERSION} · ${APP_VERSION_DATE}`; });
@@ -3453,10 +3454,10 @@
             here.sort((a, b) => a - b);
             const k = here.length, j = here.indexOf(playerIdx);
             const layouts = {
-                1: [[0, -4]],
-                2: [[-13, -6], [13, -6]],
-                3: [[-14, 2], [14, 2], [0, -16]],
-                4: [[-13, -14], [13, -14], [-13, 8], [13, 8]]
+                1: [[0, -2]],
+                2: [[-16, -4], [16, -4]],
+                3: [[-17, 4], [17, 4], [0, -16]],
+                4: [[-16, -12], [16, -12], [-16, 10], [16, 10]]
             };
             const base = nodePositions[caseNum] || { x: 500, y: 445 };
             const off = layouts[k][j];
@@ -3526,12 +3527,12 @@
 
                 // 2. Corps du pion qui s'élève verticalement (-v.lift) et s'incline légèrement
                 const body = document.createElementNS("http://www.w3.org/2000/svg", "g");
-                const popScale = 1.15 * (1 + (v.lift / 160)) * (crowdOf(idx) >= 3 && v.lift === 0 ? 0.82 : 1);
+                const popScale = 1.45 * (1 + (v.lift / 160)) * (crowdOf(idx) >= 3 && v.lift === 0 ? 0.82 : 1);
                 body.setAttribute("transform", `translate(0, ${-v.lift}) rotate(${v.tilt}) scale(${popScale.toFixed(3)})`);
 
                 // Figurine 3D (socle + forme en relief) ; « spin » la fait pivoter sur elle-même en vol
                 const spin = v.spin === undefined ? 1 : v.spin;
-                if (isTurn) g.insertAdjacentHTML("beforeend", `<ellipse class="pawn-halo" cx="0" cy="${(7 * popScale).toFixed(1)}" rx="${(17 * popScale).toFixed(1)}" ry="${(7 * popScale).toFixed(1)}" fill="none" stroke="#fde047" stroke-width="1.6"/>`);
+                if (isTurn) g.insertAdjacentHTML("beforeend", `<ellipse class="pawn-halo" cx="0" cy="${(7 * popScale).toFixed(1)}" rx="${(17 * popScale).toFixed(1)}" ry="${(7 * popScale).toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="1.8"/>`);
                 body.innerHTML = `<g transform="scale(${spin.toFixed(3)}, 1)">${pawnMarkup(player.avatar, idx, isTurn)}</g>`;
 
                 g.appendChild(body);
@@ -4430,7 +4431,7 @@
                 btn.style.boxShadow = active ? `inset 0 -2px 0 ${PLAYER_COLORS[idx].aura}` : "";
                 const av = document.createElement("span");
                 av.className = "shrink-0";
-                av.innerHTML = pawnIconSVG(p.avatar, idx, compact ? 24 : 28);
+                av.innerHTML = pawnIconSVG(p.avatar, idx, compact ? 28 : 32);
                 const box = document.createElement("div");
                 box.className = "text-left leading-none min-w-0";
                 const nm = document.createElement("div");
@@ -4605,7 +4606,7 @@
                 AVATARS.forEach(em => {
                     const b = document.createElement("button");
                     b.type = "button";
-                    b.innerHTML = pawnIconSVG(em, i, 32);
+                    b.innerHTML = pawnIconSVG(em, i, 40);
                     b.style.cssText = "display:flex;justify-content:center;padding:3px 0";
                     b.setAttribute("aria-label", em);
                     const mine = p.avatar === em;
