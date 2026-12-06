@@ -614,6 +614,7 @@
                 </button>
             </div>
             <button onclick="closeModal('modal-menu')" class="btn-rosegold w-full mt-4 py-3 rounded-2xl text-sm"><span data-i18n="menu.back">Retour au jeu</span></button>
+            <p class="app-version text-center text-[10px] tracking-wider text-rose-200/40 mt-3 select-none"></p>
         </div>
     </div>
 
@@ -629,6 +630,7 @@
                 <button id="btn-lang-close" onclick="closeModal('modal-lang')" class="text-rose-200 text-xl p-1" data-i18n-aria="close" aria-label="Fermer">✕</button>
             </div>
             <div id="lang-list" class="grid grid-cols-1 gap-2"></div>
+            <p class="app-version text-center text-[10px] tracking-wider text-rose-200/40 mt-3 select-none"></p>
         </div>
     </div>
 
@@ -662,6 +664,7 @@
                     Enregistrer
                 </button>
             </div>
+            <p class="app-version text-center text-[10px] tracking-wider text-rose-200/40 mt-3 shrink-0 select-none"></p>
         </div>
     </div>
 
@@ -2900,6 +2903,13 @@
         // Le parcours suit un cœur qui s'enroule sur lui-même (comme la spirale d'un jeu de l'oie).
         // Les cases 1 à 68 sont des tuiles contiguës le long de ce ruban, la case 69 est le cœur central.
         const SVG_NS = "http://www.w3.org/2000/svg";
+        // VERSION DE L'APP : à augmenter à chaque développement (affichée en bas de l'accueil et du Menu)
+        const APP_VERSION = "1.6";
+        const APP_VERSION_DATE = "06/12/2026";
+        function showAppVersion() {
+            document.querySelectorAll(".app-version").forEach(el => { el.textContent = `v${APP_VERSION} · ${APP_VERSION_DATE}`; });
+        }
+
         const HEART = {
             x0: 500,      // axe de symétrie
             yc: 300,      // centre des lobes
@@ -4570,6 +4580,7 @@
         }
 
         window.onload = function () {
+            showAppVersion();
             loadStateFromLocal();
             const savedLang = loadSavedLang();
             currentLang = savedLang || detectDeviceLang();
