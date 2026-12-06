@@ -884,7 +884,7 @@
                 "rules.gooseL": "🦢 L'Oie Coquine :", "rules.goose": "Sur les cases 9, 18, 27, 36, 45, 54 et 63, votre lancer est immédiatement doublé !",
                 "rules.sensoryL": "🪶 Cases Sensorielles :", "rules.sensory": "Plume, Baiser, Massage, Vérité ou Défi et Gages chronométrés.",
                 "rules.cameraL": "🔍 Caméra :", "rules.camera": "Le plateau zoome sur le pion à chaque lancer. Touchez « Vue globale » (ou double-tap) pour voir tout le cœur. Le zoom automatique se coupe dans le Menu.",
-                "rules.players": "**De 2 à 4 joueurs :** chacun joue à tour de rôle. Chaque gage désigne un partenaire (« Avec … ») parmi les autres joueurs, et les gages réservés à une femme ou à un homme ne tombent que sur la bonne personne.",
+                "rules.players": "**De 2 à 4 joueurs :** chacun joue à tour de rôle. Chaque gage se fait avec le joueur suivant dans l'ordre du tour (« Avec … »), et les gages réservés à une femme ou à un homme ne tombent que sur la bonne personne.",
                 "rules.tenues": "**Tenues :** le jeu retient ce que chacun a déjà retiré. Les vêtements tombent dans l'ordre (le haut ou le pantalon avant les sous-vêtements), et un gage qui demande d'être nu ne sort qu'une fois les vêtements retirés. Correction possible dans Menu › Tenues.",
                 "rules.norepeat": "**Jamais deux fois le même gage :** un gage déjà sorti ne revient plus de la partie.",
                 "rules.bounce": "**Règle du rebond (Case 69) :** Il faut atteindre 69 pile. Tout excédent vous fait reculer du surplus.",
@@ -974,7 +974,7 @@
                 "rules.gooseL": "🦢 De Ondeugende Gans:", "rules.goose": "Op de vakken 9, 18, 27, 36, 45, 54 en 63 wordt je worp meteen verdubbeld!",
                 "rules.sensoryL": "🪶 Zinnelijke vakken:", "rules.sensory": "Veer, Kus, Massage, Doen of Durven en opdrachten met timer.",
                 "rules.cameraL": "🔍 Camera:", "rules.camera": "Het bord zoomt bij elke worp in op de pion. Tik op „Volledig bord” (of dubbeltik) om het hele hart te zien. Automatisch zoomen zet je uit in het Menu.",
-                "rules.players": "**Met 2 tot 4 spelers:** iedereen speelt om beurten. Elke opdracht kiest een partner („Met …”) onder de andere spelers, en opdrachten voor een vrouw of een man vallen alleen bij de juiste persoon.",
+                "rules.players": "**Met 2 tot 4 spelers:** iedereen speelt om beurten. Elke opdracht doe je met de volgende speler in de beurtvolgorde („Met …”), en opdrachten voor een vrouw of een man vallen alleen bij de juiste persoon.",
                 "rules.tenues": "**Kledij:** het spel onthoudt wat iedereen al uitgetrokken heeft. Kleren gaan uit in een logische volgorde (top of broek vóór het ondergoed), en een opdracht waarvoor je naakt moet zijn, komt pas als de kleren uit zijn. Corrigeren kan in Menu › Kledij.",
                 "rules.norepeat": "**Nooit twee keer dezelfde opdracht:** een opdracht die al gevallen is, komt niet meer terug.",
                 "rules.bounce": "**Terugkaatsregel (vak 69):** je moet precies op 69 uitkomen. Wat je te veel gooit, ga je terug.",
@@ -4214,15 +4214,13 @@
             });
         }
 
-        // Choisit le partenaire du gage parmi les autres joueurs (garde le même si on change de gage)
-        function pickPartner(performer, keep) {
-            const others = state.players.filter(p => p.id !== performer.id);
-            if (!others.length) return null;
-            if (keep) {
-                const same = others.find(p => p.id === lastPartnerId);
-                if (same) return same;
-            }
-            const partner = others[Math.floor(Math.random() * others.length)];
+        // L'autre joueur du gage = le joueur SUIVANT dans l'ordre du tour (demande de Robin, 06/12).
+        // À 2 joueurs c'est l'autre ; à 3 ou 4, c'est celui qui jouera juste après.
+        function pickPartner(performer) {
+            const n = state.players.length;
+            const i = state.players.findIndex(p => p.id === performer.id);
+            if (n < 2 || i < 0) return null;
+            const partner = state.players[(i + 1) % n];
             lastPartnerId = partner.id;
             return partner;
         }
@@ -4236,7 +4234,7 @@
 
             const performer = activePlayer || state.players[state.currentPlayerIdx];
             lastPerformerId = performer.id;
-            const partner = pickPartner(performer, keepPartner);
+            const partner = pickPartner(performer);
             const challenge = pickChallenge(category, performer, partner);
             const resolved = resolveTenue(challenge, performer, partner) || { subs: {}, changes: [] };
             if (landing) {
