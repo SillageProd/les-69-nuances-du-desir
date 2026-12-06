@@ -249,15 +249,21 @@
         .tenue-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.55rem; }
         .tenue-chip { padding: 0.35rem 0.7rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: rgba(184, 29, 67, 0.55); color: #fff; border: 1px solid rgba(243, 213, 181, 0.35); }
         .tenue-chip.off { background: transparent; color: rgba(254, 205, 211, 0.55); text-decoration: line-through; border-style: dashed; }
-        .wear-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
-        @media (min-width: 480px) { .wear-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        .wear-chip { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.65rem; border-radius: 1rem; text-align: left; font-size: 0.8rem; font-weight: 600; line-height: 1.15;
+        .wear-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+        @media (min-width: 560px) { .wear-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        .wear-chip { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; padding: 0.4rem 0.25rem; min-height: 3.6rem;
+            border-radius: 0.9rem; text-align: center; font-size: 0.7rem; font-weight: 600; line-height: 1.1;
             background: rgba(255, 255, 255, 0.05); color: rgba(254, 205, 211, 0.75); border: 1px solid rgba(243, 213, 181, 0.15); transition: background 0.15s, border-color 0.15s; }
-        .wear-chip .wear-ico { font-size: 1.35rem; flex-shrink: 0; filter: grayscale(0.7); opacity: 0.7; }
+        .wear-chip .wear-ico { font-size: 1.3rem; line-height: 1; filter: grayscale(0.7); opacity: 0.7; }
         .wear-chip.on { background: rgba(184, 29, 67, 0.6); color: #fff; border-color: #f3d5b5; }
         .wear-chip.on .wear-ico { filter: none; opacity: 1; }
-        .wear-chip .wear-check { margin-left: auto; font-size: 0.8rem; color: #f3d5b5; visibility: hidden; }
+        .wear-chip .wear-check { position: absolute; top: 0.2rem; right: 0.35rem; font-size: 0.65rem; color: #f3d5b5; visibility: hidden; }
         .wear-chip.on .wear-check { visibility: visible; }
+        @media (max-height: 700px) { .wear-hint { display: none; } .wear-chip { min-height: 3.1rem; padding: 0.3rem 0.2rem; } .wear-chip .wear-ico { font-size: 1.1rem; } }
+        @media (max-height: 620px) { #wear-box { padding: 0.9rem; } #wear-box h2 { font-size: 1.6rem; } #wear-intro { font-size: 0.65rem; margin-bottom: 0.4rem; }
+            .wear-chip { min-height: 2.8rem; } }
+        @media (max-height: 450px) and (min-width: 560px) { .wear-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } #wear-player { margin: 0; font-size: 0.95rem; } #wear-box { max-width: 52rem; } }
+        @media (max-width: 360px) { #wear-count { display: none; } }
         .tenue-edit { margin-top: 0.55rem; font-size: 0.72rem; font-weight: 700; color: #f3d5b5; }
         .menu-pill.off { background: rgba(255, 255, 255, 0.1); color: rgba(254, 205, 211, 0.7); }
         /* Langues */
@@ -751,11 +757,11 @@
             <div id="wear-player" class="flex items-center gap-2 mt-1 mb-2 shrink-0 text-white font-bold text-lg"></div>
             <p id="wear-intro" class="text-xs text-rose-200/80 mb-3 shrink-0"></p>
             <div id="wear-grid" class="wear-grid overflow-y-auto min-h-0 pr-0.5 -mr-0.5"></div>
-            <p class="text-[11px] text-rose-200/60 mt-3 shrink-0 italic" data-i18n="wear.hint">Le jeu fait tomber d'abord les chaussures et les vêtements du dessus, puis les sous-vêtements.</p>
+            <p class="wear-hint text-[11px] text-rose-200/60 mt-2 shrink-0 italic" data-i18n="wear.hint">Le jeu fait tomber d'abord les chaussures et les vêtements du dessus, puis les sous-vêtements.</p>
             <div class="mt-3 flex items-center justify-between gap-3 shrink-0">
                 <button id="btn-wear-back" onclick="wearBack()" class="whitespace-nowrap px-4 py-2.5 rounded-xl border border-rose-500/40 text-rose-300 text-xs font-semibold"></button>
-                <span id="wear-count" class="text-[11px] text-rose-200/70"></span>
-                <button id="btn-wear-next" onclick="wearNext()" class="btn-rosegold px-6 py-2.5 rounded-xl text-sm"></button>
+                <span id="wear-count" class="min-w-0 text-center text-[11px] text-rose-200/70"></span>
+                <button id="btn-wear-next" onclick="wearNext()" class="btn-rosegold shrink-0 whitespace-nowrap px-4 sm:px-6 py-2.5 rounded-xl text-sm"></button>
             </div>
         </div>
     </div>
@@ -1610,8 +1616,8 @@
         };
         const GARMENT_LIST = Object.keys(GARMENTS);
         const DEFAULT_WEAR = {
-            f: ["chaussures", "tshirt", "pantalon", "sg", "dessous"],
-            h: ["chaussures", "chaussettes", "tshirt", "pantalon", "dessous"]
+            f: ["chaussures", "chaussettes", "pull", "tshirt", "pantalon", "sg", "dessous"],
+            h: ["chaussures", "chaussettes", "pull", "tshirt", "pantalon", "dessous"]
         };
 
         // Mots par langue. items[id] = [libellé de la case à cocher, nom, genre] ou { f: [...], h: [...] } selon le sexe.
@@ -1632,7 +1638,7 @@
                     "wear.title": "Ce que je porte",
                     "wear.intro": "{name}, touche les vêtements que tu portes vraiment ce soir. Le jeu suivra ton déshabillage pièce par pièce.",
                     "wear.hint": "Le jeu fait tomber d'abord les chaussures et les vêtements du dessus, puis les sous-vêtements.",
-                    "wear.count": "{n} vêtement(s) coché(s)", "wear.none": "Rien de coché : déjà nu·e ?",
+                    "wear.count": "{n} cochés", "wear.none": "Rien de coché : déjà nu·e ?",
                     "wear.next": "Joueur suivant ›", "wear.back": "‹ Retour", "wear.save": "Enregistrer",
                     "setup.next": "Suivant ›", "tenues.edit": "✎ Changer ce que je porte",
                     "rules.tenues": "**Tenues :** avant la partie, chacun touche les vêtements qu'il porte vraiment (pull, t-shirt, chaussures, pantalon, boxer…). Le jeu suit ensuite le déshabillage pièce par pièce, dans un ordre logique (le pull avant le t-shirt, le pantalon avant le boxer) et ne propose que des gages possibles : pas de gage « torse nu » tant qu'il reste un haut. Correction possible dans Menu › Tenues."
@@ -1653,7 +1659,7 @@
                     "wear.title": "Wat ik draag",
                     "wear.intro": "{name}, tik op de kleren die je vanavond echt draagt. Het spel volgt hoe je je stuk voor stuk uitkleedt.",
                     "wear.hint": "Eerst gaan de schoenen en de bovenste kleren uit, daarna het ondergoed.",
-                    "wear.count": "{n} kledingstuk(ken) aangeduid", "wear.none": "Niets aangeduid: al naakt?",
+                    "wear.count": "{n} aangeduid", "wear.none": "Niets aangeduid: al naakt?",
                     "wear.next": "Volgende speler ›", "wear.back": "‹ Terug", "wear.save": "Opslaan",
                     "setup.next": "Volgende ›", "tenues.edit": "✎ Wijzig wat ik draag",
                     "rules.tenues": "**Kledij:** vóór het spel tikt iedereen de kleren aan die hij/zij echt draagt (trui, T-shirt, schoenen, broek, boxer…). Daarna volgt het spel het uitkleden stuk voor stuk, in een logische volgorde (trui vóór T-shirt, broek vóór boxer), en stelt het alleen mogelijke opdrachten voor: geen opdracht met ontblote borst zolang er nog een top aan is. Corrigeren kan in Menu › Kledij."
@@ -4307,6 +4313,7 @@
             readSetupInputs();
             const d = setupDraft;
             const countChanged = d.count !== state.players.length;
+            const newGame = !!(forceNewGame || countChanged || d.firstLaunch);
             const newPlayers = d.players.slice(0, d.count).map((p, i) => ({
                 id: i + 1,
                 name: (p.name || "").trim() || defaultPlayerName(i, p.sex),
@@ -4314,8 +4321,8 @@
                 avatar: p.avatar,
                 pos: state.players[i] && !countChanged && !forceNewGame ? state.players[i].pos : 1,
                 off: state.players[i] && !countChanged && !forceNewGame ? offList(state.players[i]).slice() : [],
-                // Garde-robe : on reprend celle de la place si le sexe n'a pas changé, sinon une tenue type
-                wear: state.players[i] && state.players[i].sex === p.sex ? wearList(state.players[i]).slice() : defaultWear(p.sex)
+                // Garde-robe : tenue complète par défaut à chaque nouvelle partie ; en cours de partie on garde la sienne
+                wear: newGame || !state.players[i] || state.players[i].sex !== p.sex ? defaultWear(p.sex) : wearList(state.players[i]).slice()
             }));
             newPlayers.forEach(migrateTenue);
             state.players = newPlayers;
