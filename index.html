@@ -124,7 +124,7 @@
         .roll-action:empty { display: none; }
         /* Bouton du dé : même taille qu'avant, pion et prénom agrandis pour occuper la hauteur.
            Le prénom rétrécit tout seul s'il est long (fitRollNames). */
-        #btn-roll-mobile, #btn-roll-ipad { min-height: 54px; padding-top: 0.25rem; padding-bottom: 0.25rem; padding-left: 0.6rem; padding-right: 0.75rem; }
+        #btn-roll-mobile, #btn-roll-ipad { justify-content: flex-start; min-height: 54px; padding-top: 0.25rem; padding-bottom: 0.25rem; padding-left: 0.6rem; padding-right: 0.75rem; }
         #btn-roll-mobile .roll-avatar, #btn-roll-ipad .roll-avatar { width: 2.6rem; height: 2.6rem; font-size: 1.6rem; }
         #btn-roll-mobile .roll-text, #btn-roll-ipad .roll-text { flex: 0 1 auto; }
         #btn-roll-mobile .roll-name, #btn-roll-ipad .roll-name { font-size: 1.5rem; line-height: 1.08; }
@@ -3108,7 +3108,7 @@
         // Les cases 1 à 68 sont des tuiles contiguës le long de ce ruban, la case 69 est le cœur central.
         const SVG_NS = "http://www.w3.org/2000/svg";
         // VERSION DE L'APP : à augmenter à chaque développement (affichée en bas de l'accueil et du Menu)
-        const APP_VERSION = "1.15";
+        const APP_VERSION = "1.17";
         const APP_VERSION_DATE = "06/12/2026";
         function showAppVersion() {
             document.querySelectorAll(".app-version").forEach(el => { el.textContent = `v${APP_VERSION} · ${APP_VERSION_DATE}`; });
