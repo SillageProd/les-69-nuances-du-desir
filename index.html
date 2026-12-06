@@ -122,6 +122,17 @@
         .roll-name { font-size: 1rem; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .roll-action { font-size: 0.72rem; font-weight: 600; opacity: 0.8; white-space: nowrap; }
         .roll-action:empty { display: none; }
+        /* Bouton du dé : même taille qu'avant, pion et prénom agrandis pour occuper la hauteur.
+           Le prénom rétrécit tout seul s'il est long (fitRollNames). */
+        #btn-roll-mobile, #btn-roll-ipad { min-height: 54px; padding-top: 0.25rem; padding-bottom: 0.25rem; padding-left: 0.6rem; padding-right: 0.75rem; }
+        #btn-roll-mobile .roll-avatar, #btn-roll-ipad .roll-avatar { width: 2.6rem; height: 2.6rem; font-size: 1.6rem; }
+        #btn-roll-mobile .roll-text, #btn-roll-ipad .roll-text { flex: 0 1 auto; }
+        #btn-roll-mobile .roll-name, #btn-roll-ipad .roll-name { font-size: 1.5rem; line-height: 1.08; }
+        #btn-roll-mobile .roll-action, #btn-roll-ipad .roll-action { font-size: 0.75rem; }
+        #btn-roll-mobile .roll-name.roll-name-wrap, #btn-roll-ipad .roll-name.roll-name-wrap {
+            white-space: normal; overflow-wrap: break-word; line-height: 1.05;
+            display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+        }
         .roll-avatar {
             display: inline-flex; align-items: center; justify-content: center;
             width: 1.65rem; height: 1.65rem; border-radius: 9999px; flex-shrink: 0;
@@ -487,7 +498,7 @@
                             <div class="dice-face face-6"><div class="pip"></div><div></div><div class="pip"></div><div class="pip"></div><div></div><div class="pip"></div><div class="pip"></div><div></div><div class="pip"></div></div>
                         </div>
                     </div>
-                    <div class="flex-1 flex flex-col gap-1.5">
+                    <div class="flex-1 min-w-0 flex flex-col gap-1.5">
                         <button id="btn-roll-ipad" onclick="handleRollDice()" class="btn-rosegold w-full py-3 px-4 rounded-2xl text-sm tracking-wide flex items-center justify-center gap-2">
                             <span class="roll-avatar">🎲</span> <span class="roll-text"><span id="btn-roll-label-ipad" class="roll-name">Lancer le dé</span><span class="roll-action"></span></span>
                         </button>
@@ -2966,7 +2977,7 @@
         // Les cases 1 à 68 sont des tuiles contiguës le long de ce ruban, la case 69 est le cœur central.
         const SVG_NS = "http://www.w3.org/2000/svg";
         // VERSION DE L'APP : à augmenter à chaque développement (affichée en bas de l'accueil et du Menu)
-        const APP_VERSION = "1.12";
+        const APP_VERSION = "1.13";
         const APP_VERSION_DATE = "06/12/2026";
         function showAppVersion() {
             document.querySelectorAll(".app-version").forEach(el => { el.textContent = `v${APP_VERSION} · ${APP_VERSION_DATE}`; });
@@ -3736,7 +3747,45 @@
                 }
                 btn.style.boxShadow = `0 0 0 3px ${col.aura}, 0 6px 20px rgba(232, 165, 152, 0.35)`;
             });
+            fitRollNames();
         }
+
+        // Prénom aussi grand que possible : on réduit la taille (24 px → 15 px) jusqu'à ce qu'il tienne sur une ligne ;
+        // s'il est vraiment long, il passe sur 2 lignes (17 px → 11 px), sans jamais être coupé au milieu si possible.
+        function fitRollNames() {
+            ["mobile", "ipad"].forEach(k => {
+                const label = document.getElementById("btn-roll-label-" + k);
+                if (!label || !label.offsetParent) return;
+                label.classList.remove("roll-name-wrap");
+                // Largeur exacte du texte (au dixième de pixel) comparée à la place disponible
+                const range = document.createRange();
+                range.selectNodeContents(label);
+                const btnEl = document.getElementById("btn-roll-" + k);
+                const av = btnEl.querySelector(".roll-avatar");
+                const cs = getComputedStyle(btnEl);
+                const avail = btnEl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+                    - (av ? av.offsetWidth : 0) - (parseFloat(cs.columnGap) || 8) - 2;
+                label.parentElement.style.maxWidth = Math.max(40, avail) + "px";
+                const tooWide = () => range.getBoundingClientRect().width > avail - 0.5;
+                let size = 24;
+                label.style.fontSize = size + "px";
+                while (size > 15 && tooWide()) {
+                    size -= 1;
+                    label.style.fontSize = size + "px";
+                }
+                if (!tooWide()) return;
+                label.classList.add("roll-name-wrap");
+                size = 17;
+                label.style.fontSize = size + "px";
+                const btn = document.getElementById("btn-roll-" + k);
+                while (size > 10 && (label.scrollHeight > label.clientHeight + 1 || (btn && btn.offsetHeight > 55))) {
+                    size -= 1;
+                    label.style.fontSize = size + "px";
+                }
+            });
+        }
+        window.addEventListener("resize", () => requestAnimationFrame(fitRollNames));
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitRollNames);
 
         function setRollButtonsDisabled(disabled) {
             const bm = document.getElementById("btn-roll-mobile");
