@@ -527,12 +527,12 @@
                     <div id="challenge-tenue-ipad" class="tenue-note hidden"></div>
 
                     <!-- Minuteur circulaire iPad -->
-                    <div id="timer-box-ipad" class="hidden mb-4 p-3 rounded-2xl bg-[#12040a]/90 border border-[#f3d5b5]/30 flex items-center justify-between">
+                    <div id="timer-box-ipad" class="hidden mb-4 p-3 rounded-2xl bg-[#12040a]/90 border border-[#f3d5b5]/30 flex items-center justify-center" style="gap: 1.25rem;">
                         <div class="flex items-center gap-2.5">
                             <span class="text-lg">⏳</span>
-                            <span id="timer-display-ipad" class="font-serif-luxury text-2xl font-bold text-[#f3d5b5]">00:30</span>
+                            <span id="timer-display-ipad" class="font-serif-luxury text-3xl font-bold text-[#f3d5b5]">00:30</span>
                         </div>
-                        <button id="btn-timer-toggle-ipad" onclick="toggleChallengeTimer()" class="px-3.5 py-1.5 rounded-xl bg-[#b81d43] text-white text-xs font-semibold">
+                        <button id="btn-timer-toggle-ipad" onclick="toggleChallengeTimer()" class="px-4 py-2 rounded-xl bg-[#b81d43] text-white text-sm font-bold">
                             Démarrer
                         </button>
                     </div>
@@ -604,12 +604,12 @@
                     <div id="challenge-tenue-mobile" class="tenue-note hidden"></div>
 
         <!-- Minuteur intégré sur le tiroir iPhone -->
-        <div id="timer-box-mobile" class="hidden mb-4 p-3 rounded-2xl bg-[#12040a] border border-[#f3d5b5]/35 flex items-center justify-between">
+        <div id="timer-box-mobile" class="hidden mb-4 p-3 rounded-2xl bg-[#12040a] border border-[#f3d5b5]/35 flex items-center justify-center" style="gap: 1.25rem;">
             <div class="flex items-center gap-2.5">
                 <span class="text-xl">⏳</span>
-                <span id="timer-display-mobile" class="font-serif-luxury text-2xl font-bold text-[#f3d5b5]">00:30</span>
+                <span id="timer-display-mobile" class="font-serif-luxury text-3xl font-bold text-[#f3d5b5]">00:30</span>
             </div>
-            <button id="btn-timer-toggle-mobile" onclick="toggleChallengeTimer()" class="px-4 py-2 rounded-xl bg-[#b81d43] text-white text-xs font-bold">
+            <button id="btn-timer-toggle-mobile" onclick="toggleChallengeTimer()" class="px-4 py-2 rounded-xl bg-[#b81d43] text-white text-sm font-bold">
                 Démarrer
             </button>
         </div>
@@ -2977,7 +2977,7 @@
         // Les cases 1 à 68 sont des tuiles contiguës le long de ce ruban, la case 69 est le cœur central.
         const SVG_NS = "http://www.w3.org/2000/svg";
         // VERSION DE L'APP : à augmenter à chaque développement (affichée en bas de l'accueil et du Menu)
-        const APP_VERSION = "1.13";
+        const APP_VERSION = "1.14";
         const APP_VERSION_DATE = "06/12/2026";
         function showAppVersion() {
             document.querySelectorAll(".app-version").forEach(el => { el.textContent = `v${APP_VERSION} · ${APP_VERSION_DATE}`; });
