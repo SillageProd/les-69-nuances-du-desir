@@ -119,13 +119,22 @@
             filter: brightness(0.94);
         }
         .roll-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.1; text-align: left; }
-        .roll-name { font-size: 1rem; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .roll-action { font-size: 0.72rem; font-weight: 600; opacity: 0.8; white-space: nowrap; }
+        .roll-name { font-size: 1.3rem; font-weight: 800; letter-spacing: 0.01em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .roll-action { font-size: 0.75rem; font-weight: 600; opacity: 0.8; white-space: nowrap; }
         .roll-action:empty { display: none; }
         .roll-avatar {
             display: inline-flex; align-items: center; justify-content: center;
-            width: 1.65rem; height: 1.65rem; border-radius: 9999px; flex-shrink: 0;
-            font-size: 0.95rem; line-height: 1;
+            width: 2.35rem; height: 2.35rem; border-radius: 9999px; flex-shrink: 0;
+            font-size: 1.5rem; line-height: 1;
+        }
+        /* Bouton « lancer le dé » en relief : tranche foncée en dessous, reflet en haut, s'enfonce au toucher */
+        #btn-roll-mobile, #btn-roll-ipad {
+            position: relative;
+            border-top: 1px solid rgba(255, 255, 255, 0.55);
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+        #btn-roll-mobile:active:not(:disabled), #btn-roll-ipad:active:not(:disabled) {
+            transform: translateY(4px) scale(0.98);
         }
         .btn-rosegold:disabled {
             opacity: 0.45;
@@ -143,7 +152,7 @@
             height: 100%;
             position: relative;
             transform-style: preserve-3d;
-            transition: transform 0.85s cubic-bezier(0.2, 0.88, 0.32, 1.04);
+            transition: transform 3.2s cubic-bezier(0.12, 0.62, 0.22, 1);
         }
         /* Dé réaliste : faces ivoire aux coins arrondis, points en petits cœurs noirs */
         .dice-face {
@@ -179,6 +188,38 @@
         .face-3 { transform: rotateX(90deg) translateZ(28px); }
         .face-4 { transform: rotateX(-90deg) translateZ(28px); }
         .dice-scene { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55)); }
+
+        /* Grand dé au centre de l'écran pendant le lancer (bien visible, ≥ 3 s) */
+        #dice-roll-overlay {
+            position: fixed; inset: 0; z-index: 60;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2rem;
+            background: radial-gradient(circle at 50% 45%, rgba(184, 29, 67, 0.35) 0%, rgba(18, 4, 10, 0.78) 65%);
+            backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+        }
+        #dice-roll-overlay.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.25s ease; }
+        #dice-roll-overlay .dice-big-wrap { width: 140px; height: 140px; }
+        #dice-roll-overlay .dice-scene { width: 140px; height: 140px; perspective: 900px; }
+        #dice-roll-overlay .dice-face { width: 140px; height: 140px; border-radius: 27px; padding: 15px; gap: 3px; }
+        #dice-roll-overlay .pip { width: 27px; height: 27px; }
+        #dice-roll-overlay .face-1 .pip { width: 50px; height: 50px; }
+        #dice-roll-overlay .face-1 { transform: rotateY(0deg) translateZ(70px); }
+        #dice-roll-overlay .face-2 { transform: rotateY(90deg) translateZ(70px); }
+        #dice-roll-overlay .face-6 { transform: rotateY(180deg) translateZ(70px); }
+        #dice-roll-overlay .face-5 { transform: rotateY(-90deg) translateZ(70px); }
+        #dice-roll-overlay .face-3 { transform: rotateX(90deg) translateZ(70px); }
+        #dice-roll-overlay .face-4 { transform: rotateX(-90deg) translateZ(70px); }
+        #dice-roll-overlay .dice-scene { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6)); }
+        #dice-roll-overlay .dice-cube { transition: none; }
+        #dice-roll-overlay.done .dice-scene { filter: drop-shadow(0 0 10px rgba(243, 213, 181, 0.95)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6)); }
+        #dice-roll-text {
+            margin-top: 0.5rem; min-height: 2.4rem;
+            font-size: 1.6rem; font-weight: 800; color: #f3d5b5; text-align: center; padding: 0 1rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+        }
+        #dice-roll-overlay.done #dice-roll-text { animation: diceResultPop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+        @keyframes diceResultPop { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
         /* Animations SVG Plateau */
         @keyframes pulseGlow {
@@ -2839,7 +2880,7 @@
             osc.connect(gain);
             gain.connect(audioCtx.destination);
 
-            if (type === "dice") {
+            if (type === "dice" || type === "diceTick") {
                 osc.type = "triangle";
                 osc.frequency.setValueAtTime(220, now);
                 osc.frequency.exponentialRampToValueAtTime(440, now + 0.12);
@@ -2934,7 +2975,7 @@
         // Les cases 1 à 68 sont des tuiles contiguës le long de ce ruban, la case 69 est le cœur central.
         const SVG_NS = "http://www.w3.org/2000/svg";
         // VERSION DE L'APP : à augmenter à chaque développement (affichée en bas de l'accueil et du Menu)
-        const APP_VERSION = "1.9";
+        const APP_VERSION = "1.11";
         const APP_VERSION_DATE = "06/12/2026";
         function showAppVersion() {
             document.querySelectorAll(".app-version").forEach(el => { el.textContent = `v${APP_VERSION} · ${APP_VERSION_DATE}`; });
@@ -3702,7 +3743,7 @@
                     av.style.background = col.base;
                     av.style.boxShadow = `0 0 0 2px ${col.aura}`;
                 }
-                btn.style.boxShadow = `0 0 0 3px ${col.aura}, 0 6px 20px rgba(232, 165, 152, 0.35)`;
+                btn.style.boxShadow = `0 0 0 3px ${col.aura}, 0 5px 0 2px #7a2a35, 0 10px 18px rgba(0, 0, 0, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.7), inset 0 -4px 6px rgba(120, 40, 50, 0.35)`;
             });
         }
 
@@ -3711,6 +3752,74 @@
             const bi = document.getElementById("btn-roll-ipad");
             if (bm) bm.disabled = disabled;
             if (bi) bi.disabled = disabled;
+        }
+
+        const DICE_SPIN_MS = 3200;   // durée de rotation du dé (≥ 3 s)
+        const DICE_RESULT_MS = 900;  // résultat affiché avant le déplacement du pion
+        let diceSpinBase = 0;
+
+        function getDiceOverlay() {
+            let ov = document.getElementById("dice-roll-overlay");
+            if (ov) return ov;
+            const facesHtml = document.getElementById("dice-cube-mobile")?.innerHTML
+                || document.getElementById("dice-cube-ipad")?.innerHTML || "";
+            ov = document.createElement("div");
+            ov.id = "dice-roll-overlay";
+            ov.innerHTML = `<div class="dice-big-wrap"><div class="dice-scene"><div id="dice-cube-big" class="dice-cube">${facesHtml}</div></div></div><div id="dice-roll-text"></div>`;
+            document.body.appendChild(ov);
+            return ov;
+        }
+
+        async function animateDiceRoll(player, roll) {
+            diceSpinBase += 5 * 360;
+            const ex = diceSpinBase + (Math.floor(Math.random() * 2)) * 360;
+            const ey = diceSpinBase + (Math.floor(Math.random() * 2) + 1) * 360;
+            const finalStr = `rotateX(${ex}deg) rotateY(${ey}deg) ${diceRotations[roll]}`;
+
+            // Petits dés (barre du bas / carte iPad)
+            ["dice-cube-mobile", "dice-cube-ipad"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.transform = finalStr;
+            });
+
+            // Grand dé au centre
+            const ov = getDiceOverlay();
+            const big = document.getElementById("dice-cube-big");
+            const txt = document.getElementById("dice-roll-text");
+            txt.textContent = t("status.rolling", { name: player.name });
+            ov.classList.remove("done");
+            const prev = big.style.transform || "rotateX(0deg) rotateY(0deg) rotateX(0deg) rotateY(0deg)";
+            big.style.transform = finalStr;
+            ov.classList.add("show");
+            if (big.animate) {
+                big.animate([{ transform: prev }, { transform: finalStr }],
+                    { duration: DICE_SPIN_MS, easing: "cubic-bezier(0.12, 0.62, 0.22, 1)" });
+                const wrap = ov.querySelector(".dice-big-wrap");
+                wrap.animate([
+                    { transform: "translateY(0)" },
+                    { transform: "translateY(-26px)", offset: 0.15 },
+                    { transform: "translateY(0)", offset: 0.32 },
+                    { transform: "translateY(-12px)", offset: 0.48 },
+                    { transform: "translateY(0)", offset: 0.62 },
+                    { transform: "translateY(-4px)", offset: 0.75 },
+                    { transform: "translateY(0)" }
+                ], { duration: DICE_SPIN_MS, easing: "ease-in-out" });
+            }
+
+            // Cliquetis du dé qui ralentit
+            playSoundEffect("dice");
+            let tick = 90;
+            for (let tt = tick; tt < DICE_SPIN_MS - 150; tt += tick) {
+                setTimeout(() => playSoundEffect("diceTick"), tt);
+                tick *= 1.18;
+            }
+
+            await sleep(DICE_SPIN_MS);
+            txt.textContent = t("status.rolled", { name: player.name, roll });
+            ov.classList.add("done");
+            await sleep(DICE_RESULT_MS);
+            ov.classList.remove("show");
+            await sleep(250);
         }
 
         async function handleRollDice() {
@@ -3722,21 +3831,10 @@
             const player = state.players[state.currentPlayerIdx];
             const roll = Math.floor(Math.random() * 6) + 1;
 
-            // Synchroniser l'animation 3D sur les dés mobile et iPad
-            const extraX = (Math.floor(Math.random() * 2) + 2) * 360;
-            const extraY = (Math.floor(Math.random() * 2) + 2) * 360;
-            const transformStr = `rotateX(${extraX}deg) rotateY(${extraY}deg) ${diceRotations[roll]}`;
-
-            ["dice-cube-mobile", "dice-cube-ipad"].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.style.transform = transformStr;
-            });
-
+            // Le dé tourne au moins 3 secondes : grand dé au centre + petits dés synchronisés
             followToken(state.currentPlayerIdx); // la caméra rejoint le pion pendant que le dé roule
-            playSoundEffect("dice");
             setStatusText(t("status.rolling", { name: player.name }));
-
-            await sleep(880);
+            await animateDiceRoll(player, roll);
 
             setStatusText(t("status.rolled", { name: player.name, roll }));
             await movePlayerSteps(player, roll, false);
