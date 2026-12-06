@@ -2888,6 +2888,53 @@
             return `${desc.trim()}${end} ⏱ ${w.during} ${formatDuration(seconds, lang)}.`;
         }
 
+        // Prénom et accord du partenaire désigné pour CE gage (FR et NL) :
+        // « ton/ta partenaire », « lui/elle » (NL « je partner », « voor hem/haar »…) → son prénom ;
+        // le premier « il/elle » (NL « hij/zij ») → son prénom s'il n'a pas encore été nommé, sinon le bon pronom ;
+        // « le/la », « zijn/haar », « hem/haar »… → accordés selon son sexe.
+        function personalizePartner(text, partner, lang) {
+            if (!text || !partner || !partner.name) return text;
+            const f = partner.sex === "f", N = partner.name;
+            const cap = (w, model) => /^[A-ZÀ-Ý]/.test(model) ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+            if (lang === "fr") {
+                const vowel = /^[aeiouyàâäéèêëîïôöùûü]/i.test(N);
+                const de = d => /^d/i.test(d) ? cap(vowel ? "d'" : "de ", d) : cap("à ", d);
+                let named = false;
+                return text.replace(/\b([Dd]e |[Dd]'|[Àà] )?([Tt]on\/ta partenaire|lui\/elle)\b|\b([Qq]u'|[Ss]'|[Ll]orsqu'|[Pp]uisqu')?([Ii]l\/elle)\b|(\b|-)([Ll]e\/la)\b/g,
+                    (all, prep, ref, el, il, dash, lela) => {
+                        if (ref) { named = true; return (prep ? de(prep) : "") + N; }
+                        if (il) {
+                            if (named) {
+                                const pr = f ? "elle" : "il";
+                                if (!el) return cap(pr, il);
+                                return /^[Ss]/.test(el) ? (f ? cap("si ", el) + pr : el + pr) : el + pr;
+                            }
+                            named = true;
+                            if (!el) return N;
+                            if (/^[Ss]/.test(el)) return cap("si ", el) + N;
+                            const base = el.slice(0, -1); // qu, lorsqu, puisqu
+                            return vowel ? el + N : base + "e " + N;
+                        }
+                        if (lela) return dash + cap(f ? "la" : "le", lela);
+                        return all;
+                    }).replace(/chatouilleux\(se\)/g, f ? "chatouilleuse" : "chatouilleux");
+            }
+            if (lang === "nl") {
+                let named = false;
+                const PREP = "voor|tegen|naar|bij|met|op|aan|van|over|achter|om|onder|zonder|rond|langs|tussen|boven|door|tot";
+                const re = new RegExp(`\\b([Jj]e|[Jj]ouw) partner\\b|\\b(${PREP}) (hem\\/haar)\\b|\\b([Hh]ij\\/zij)\\b|\\b(de|het) zijne\\/hare\\b|\\b([Zz]ijn\\/haar|[Hh]em\\/haar)\\b`, "g");
+                return text.replace(re, (all, je, prep, hh, hz, art, zh) => {
+                    if (je) { named = true; return N; }
+                    if (prep) { named = true; return `${prep} ${N}`; }
+                    if (hz) { if (named) return cap(f ? "zij" : "hij", hz); named = true; return N; }
+                    if (art) return `${art} ${f ? "hare" : "zijne"}`;
+                    if (zh) return /^[Zz]/.test(zh) ? cap(f ? "haar" : "zijn", zh) : cap(f ? "haar" : "hem", zh);
+                    return all;
+                });
+            }
+            return text;
+        }
+
         // « Pour qui » : Elle = gage réservé à une joueuse, Lui = à un joueur, Tous = n'importe qui
         function challengeFitsPlayer(ch, player) {
             if (!ch.who || ch.who === "tous") return true;
@@ -3108,7 +3155,7 @@
         // Les cases 1 à 68 sont des tuiles contiguës le long de ce ruban, la case 69 est le cœur central.
         const SVG_NS = "http://www.w3.org/2000/svg";
         // VERSION DE L'APP : à augmenter à chaque développement (affichée en bas de l'accueil et du Menu)
-        const APP_VERSION = "1.17";
+        const APP_VERSION = "1.18";
         const APP_VERSION_DATE = "06/12/2026";
         function showAppVersion() {
             document.querySelectorAll(".app-version").forEach(el => { el.textContent = `v${APP_VERSION} · ${APP_VERSION_DATE}`; });
@@ -4249,13 +4296,13 @@
             // Mise à jour synchrone Mobile (Bottom Sheet) & iPad (Split View)
             document.getElementById("dock-challenge-icon").textContent = icon;
 
-            const desc = announceTimer(formatArrowText(fillTenueTokens(txt.desc, resolved.subs), category, txt.lang), challenge.time, txt.lang);
+            const desc = announceTimer(personalizePartner(formatArrowText(fillTenueTokens(txt.desc, resolved.subs), category, txt.lang), partner, txt.lang), challenge.time, txt.lang);
             ["mobile", "ipad"].forEach(view => {
                 const badgeEl = document.getElementById(`challenge-badge-${view}`);
                 const titleEl = document.getElementById(`challenge-title-${view}`);
                 const descEl = document.getElementById(`challenge-desc-${view}`);
                 if (badgeEl) badgeEl.textContent = `${badgeLabel} • ${performer.name}`;
-                if (titleEl) titleEl.textContent = txt.title;
+                if (titleEl) titleEl.textContent = personalizePartner(txt.title, partner, txt.lang);
                 if (descEl) descEl.textContent = desc;
             });
 
