@@ -249,6 +249,16 @@
         .tenue-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.55rem; }
         .tenue-chip { padding: 0.35rem 0.7rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: rgba(184, 29, 67, 0.55); color: #fff; border: 1px solid rgba(243, 213, 181, 0.35); }
         .tenue-chip.off { background: transparent; color: rgba(254, 205, 211, 0.55); text-decoration: line-through; border-style: dashed; }
+        .wear-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+        @media (min-width: 480px) { .wear-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .wear-chip { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.65rem; border-radius: 1rem; text-align: left; font-size: 0.8rem; font-weight: 600; line-height: 1.15;
+            background: rgba(255, 255, 255, 0.05); color: rgba(254, 205, 211, 0.75); border: 1px solid rgba(243, 213, 181, 0.15); transition: background 0.15s, border-color 0.15s; }
+        .wear-chip .wear-ico { font-size: 1.35rem; flex-shrink: 0; filter: grayscale(0.7); opacity: 0.7; }
+        .wear-chip.on { background: rgba(184, 29, 67, 0.6); color: #fff; border-color: #f3d5b5; }
+        .wear-chip.on .wear-ico { filter: none; opacity: 1; }
+        .wear-chip .wear-check { margin-left: auto; font-size: 0.8rem; color: #f3d5b5; visibility: hidden; }
+        .wear-chip.on .wear-check { visibility: visible; }
+        .tenue-edit { margin-top: 0.55rem; font-size: 0.72rem; font-weight: 700; color: #f3d5b5; }
         .menu-pill.off { background: rgba(255, 255, 255, 0.1); color: rgba(254, 205, 211, 0.7); }
         /* Langues */
         .leading-tight { line-height: 1.2; }
@@ -728,6 +738,25 @@
             <p class="text-xs text-rose-200/80 mb-3" data-i18n="tenues.intro">Le jeu note ce que chacun retire et ne propose que des gages logiques. Touchez un vêtement pour corriger (barré = retiré).</p>
             <div id="tenues-list" class="space-y-2"></div>
             <button onclick="closeModal('modal-tenues')" class="btn-rosegold w-full mt-4 py-3 rounded-2xl text-sm"><span data-i18n="menu.back">Retour au jeu</span></button>
+        </div>
+    </div>
+
+    <!-- MODALE : CE QUE JE PORTE (chaque joueur coche ses vrais vêtements avant la partie) -->
+    <div id="modal-wear" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+        <div id="wear-box" class="ios-glass rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-[#f3d5b5]/40 shadow-2xl max-h-[92dvh] flex flex-col">
+            <div class="flex items-center justify-between mb-1 shrink-0">
+                <h2 class="font-serif-luxury text-3xl font-bold text-[#f3d5b5]" data-i18n="wear.title">Ce que je porte</h2>
+                <span id="wear-step" class="menu-pill"></span>
+            </div>
+            <div id="wear-player" class="flex items-center gap-2 mt-1 mb-2 shrink-0 text-white font-bold text-lg"></div>
+            <p id="wear-intro" class="text-xs text-rose-200/80 mb-3 shrink-0"></p>
+            <div id="wear-grid" class="wear-grid overflow-y-auto min-h-0 pr-0.5 -mr-0.5"></div>
+            <p class="text-[11px] text-rose-200/60 mt-3 shrink-0 italic" data-i18n="wear.hint">Le jeu fait tomber d'abord les chaussures et les vêtements du dessus, puis les sous-vêtements.</p>
+            <div class="mt-3 flex items-center justify-between gap-3 shrink-0">
+                <button id="btn-wear-back" onclick="wearBack()" class="whitespace-nowrap px-4 py-2.5 rounded-xl border border-rose-500/40 text-rose-300 text-xs font-semibold"></button>
+                <span id="wear-count" class="text-[11px] text-rose-200/70"></span>
+                <button id="btn-wear-next" onclick="wearNext()" class="btn-rosegold px-6 py-2.5 rounded-xl text-sm"></button>
+            </div>
         </div>
     </div>
 
@@ -1557,6 +1586,236 @@
         LANG_PACKS.ja.gages = {"D01":["うなじに吐息","パートナーのうなじに唇を近づけ、15秒間やさしく息を吹きかけてから、そっとキスをして。"],"D02":["見つめ合う","手を絡めたまま、話したり笑ったりせずに30秒間見つめ合って。"],"D03":["ささやく褒め言葉","相手の体でいちばん好きなところを、甘い声で耳元にささやいて。"],"D04":["顔をなでる","指先で相手の顔の輪郭、頬骨、唇をなぞって。"],"D05":["スローダンス","体を寄せ合って、ゆったりと揺れて。"],"D06":["エスキモーキス","鼻と鼻をやさしくこすり合わせてから、唇の先でキスを交わして。"],"D07":["髪に指を","相手の髪にゆっくり指を通して、頭皮をマッサージして。"],"D08":["3つの甘い言葉","相手の目をまっすぐ見つめて、相手を表す言葉を3つ伝えて。"],"D09":["まぶたにキス","目を閉じてもらい、両方のまぶたに軽くキスして。"],"D10":["動かないハグ","動かずにぎゅっと抱き合い、同じリズムで呼吸して。"],"D11":["最初の思い出","初めて相手にキスしたいと思った瞬間を話して。"],"D12":["絡める指","相手の手に触れてから、1本ずつゆっくり指を絡めて。"],"D13":["触れそうな唇","唇を相手の唇から1ミリまで近づけ、触れずに10秒キープ。それからキスして。"],"D14":["首すじにキス","耳から肩にかけて、首すじにゆっくり3回キスして。"],"D15":["秘密のあだ名","パートナーにかわいいあだ名をつけて、次の自分の番まで使い続けて。"],"D16":["頬と頬","頬を相手の頬に寄せて、今夜したいことをささやいて。"],"D17":["はだし","靴と靴下を脱いで、自分の足で相手の足をなでて。"],"D18":["想像のスロー","ふたりの思い出の曲をハミングして、相手をダンスに誘って。"],"D19":["バタフライキス","まつげを相手の頬に当てて、蝶の羽のようにぱちぱちさせて。"],"D20":["ひざの上","次の自分の番まで、相手のひざの上に座って。"],"D21":["背中がぞくっ","服の上から、相手の背骨に沿って指を走らせて。"],"D22":["約束","今週相手にしてあげることを約束して（ベッドで朝食、マッサージ…）。"],"D23":["あたたかい手","両手をこすり合わせて温めてから、相手の頬に当てて。"],"D24":["鼻先にキス","相手の鼻先、あご、そして唇の順にキスして。"],"D25":["おでこ合わせ","目を閉じておでこを合わせ、一緒に呼吸して。"],"D26":["耳たぶ","相手の耳たぶをごくやさしく甘噛みして。"],"D27":["禁止ワード","パートナーが言ってはいけない言葉を1つ決めて。言ってしまったらキス1回の借り。"],"D28":["盗んだ笑顔","触れずに、話さずに、目線だけで相手を笑わせて。"],"D29":["腰に腕を","後ろから相手の腰に腕を回し、肩にあごをのせて。"],"D30":["告白","この文を声に出して完成させて：「ふたりきりのときにいちばん好きなのは…」"],"D31":["やさしさの勢い","パートナーの唇に情熱的なキスをして。"],"D32":["甘い共犯","相手の手首の内側と手のひらに、優雅にキスして。"],"D33":["鼓動","相手の胸に手を当てて、相手にも自分の胸に手を当ててもらって。"],"D34":["追い風","パートナーにキスしてもらう場所を選んで。"],"D35":["小さな王子さま","パートナーがうやうやしく手の甲にキスしてくれます。"],"D36":["甘い勝利","好きなだけ長くハグしてもらって。"],"D37":["やさしいハプニング","アクセサリーを1つ外して（アクセサリー、時計、靴下…）。どれにするかパートナーに決めてもらってもOK。"],"D38":["いたずらなお題","おわびに、相手の顔の違う場所3か所にキスして。"],"D39":["正式なおわび","いちばん魅力的なやり方でパートナーに許しを請うて。"],"D40":["ちょっと遅刻","靴下かアクセサリーを外して。どちらにするかはパートナーが決めます。"],"D41":["心の後ずさり","相手がまだ言われたことのない、心からの褒め言葉を贈って。"],"D42":["やさしい囚われ人","次の自分の番まで、両手を相手のひざに置いたままで。"],"D43":["シルクの羽根","爪の先かやわらかい布で、相手の前腕と首をゆっくりなでて。"],"D44":["顔に羽根","羽根、筆、または指先で、目を閉じた相手の顔をなでて。"],"D45":["見えない文字","指先で相手の背中に言葉を書いて。相手は当ててね。"],"D46":["手首にぞくっ","相手の手首とひじの内側を、とてもゆっくりなでて。"],"D47":["かすかな吐息","羽根の代わりに吐息で、相手の首とうなじをなぞって。"],"D48":["手の道","相手の手の甲をなでてから、肩まで上がっていって。"],"D49":["とろけるキス","相手のうなじをやさしく支えながら、深くゆっくりキスして。"],"D50":["映画のキス","昔の映画のように相手を少し後ろに傾けてキスして。"],"D51":["スローモーションキス","時間が止まったかのように、スローモーションでキスして。"],"D52":["千のキス","相手の顔を小さなキスでいっぱいにして。"],"D53":["不意打ちキス","パートナーが目を閉じます。いちばん油断しているときにキスして。"],"D54":["下唇","相手の下唇だけに、やさしくキスして。"],"D55":["肩をほぐす","リラックスできるよう、相手の肩と首をゆっくりマッサージして。"],"D56":["ハンドマッサージ","相手の手を指1本ずつ、それから手のひらをマッサージして。"],"D57":["フットマッサージ","相手の足をやさしく丁寧にマッサージして。"],"D58":["こめかみ","目を閉じた相手のこめかみを、小さくゆっくり円を描いてマッサージして。"],"D59":["背中","服の上から、相手の背中を下からうなじへとマッサージして。"],"D60":["フェイスマッサージ","指先で相手のおでこ、頬、あごをマッサージして。"],"D61":["やさしい真実か挑戦か","真実：私とのいちばん素敵なロマンチックな思い出は？ 挑戦：私のほくろがある場所にキスして。"],"D62":["真実か挑戦か：初めて","真実：初めて私を見たとき、どう思った？ 挑戦：ふたりのファーストキスを再現して。"],"D63":["真実か挑戦か：魅力","真実：私のいちばんの魅力は？ 挑戦：歌で愛を告白して。"],"D64":["真実か挑戦か：夢","真実：私と行きたい夢のロマンチックな旅行は？ 挑戦：外国語でキスして。"],"D65":["真実か挑戦か：服","真実：私にいちばん着てほしい服は？ 挑戦：私がそれを着たときの気持ちをジェスチャーで表して。"],"D66":["真実か挑戦か：やさしさ","真実：私のどんなしぐさにキュンとする？ 挑戦：今それを私にして。"],"D67":["共犯のガチョウ","ガチョウで出目が2倍！ この勢いで、今夜の約束を相手にささやいて。"],"D68":["ロマンチックなガチョウ","出目2倍！ 進んだマスの数だけキスして（最大10回）。"],"D69":["食いしん坊のガチョウ","出目2倍！ パートナーは好きなご褒美を1つあなたにあげること。"],"D70":["温かい吐息","相手の首のくぼみに、鳥肌が立つまでそっと息を吹きかけて。"],"D71":["もしあなたが…","相手を花、曲、香水にたとえると何か、その理由と一緒に伝えて。"],"D72":["胸に手を","相手の手を自分の胸に当てて、鼓動が速くなる理由を伝えて。"],"D73":["キスの道","相手の手に、手首まで上がりながら5回キスして。"],"D74":["やさしい眼差し","何も言わずに相手を見つめ、相手が赤くなるまで微笑んで。"],"D75":["子守歌","子守歌のように、甘い言葉を耳元でささやいて。"],"D76":["肩を貸して","相手の肩に頭をのせて、髪をなでてもらって。"],"D77":["手のひらにキス","相手の手のひらにキスして、秘密のようにその手を閉じて。"],"D78":["3つの長所","相手の尊敬するところを3つ挙げて。"],"D79":["手の甲で","手の甲で、とてもゆっくり相手の頬をなでて。"],"D80":["ピアノ","ピアノを弾くように、相手の前腕の上で指を踊らせて。"],"D81":["最高のデート","相手とのデートでいちばん素敵だった思い出を話して。"],"D82":["後ろからハグ","後ろから相手を抱きしめて、やさしく揺らして。"],"D83":["あご","指先で相手のあごをそっと持ち上げてキスして。"],"D84":["今日気づいたこと","今日相手について気づいた素敵なことを耳元でささやいて。"],"D85":["目じり","相手の目じりに、片方ずつキスして。"],"D86":["足と足","足の裏を合わせて、いたずらっぽく微笑み合って。"],"D87":["やさしいうなじ","指先で相手のうなじをやさしくマッサージして。"],"D88":["願いごと","ふたりの関係についての願いごとを声に出して。"],"D89":["音楽なしのスロー","相手を腕に抱いて、音楽なしでスローダンスを踊って。"],"D90":["描いたハート","指先で相手の手のひらにハートを描いて。"],"D91":["こめかみにキス","相手の両方のこめかみにキスして。"],"D92":["詩人","詩にふさわしい愛の言葉を考えて、相手に朗読して。"],"D93":["手をつないで","次の自分の番まで、手を絡めたままで。"],"D94":["口の端","相手の口の端にキスして、反対側にも。"],"D95":["打ち明け話","今まで言えなかった小さなことを打ち明けて。"],"D96":["腕にぞくっ","指先で相手の手首から肩までなぞって。"],"D97":["おだやかなおでこ","一日の疲れを消すように、指先で相手のおでこと眉をなでて。"],"D98":["脈","相手の手首の内側にキスして、脈が速くなるのを感じて。"],"D99":["約束のキス","あとでするキスを約束して、どんなキスか詳しく説明して。"],"C01":["軽い甘噛み","相手の首から鎖骨へとキスしていき、最後に肩をやさしく甘噛みして。"],"C02":["目隠し","パートナーは目を閉じます。相手にはあなたに触れさせずに、好きな場所にキスして。"],"C03":["背中にぞくっ","相手のトップスの下に手を滑り込ませ、腰のあたりをゆっくりなでて。"],"C04":["脱ぐ美学","目を合わせたまま、{ton vêtement}をゆっくり脱いで。"],"C05":["官能の地図","指先で相手の内ももをなぞって。"],"C06":["バタフライキス","耳から胸の谷間まで、小さなキスの跡をつけていって。"],"C07":["ボタンを外す","相手の服のボタンを2つ（またはファスナー）ゆっくり外して。勇気があれば歯で。"],"C08":["さまよう手","30秒間、手はどこへ行ってもOK…ただし服の上から。"],"C09":["大胆なささやき","今夜相手にしたいいちばんエッチなことを、耳元でささやいて。"],"C10":["氷","氷（または冷たい指）で、相手のうなじから腰まで線を引いて。"],"C11":["またがって","相手にまたがって、首すじにキスして。"],"C12":["ファッションショー","トップスを少しめくりながら、相手の前で官能的なウォーキングを披露して。"],"C13":["彫像","パートナーは動いてはいけません。腰より上の好きな場所にキスして。"],"C14":["布の下","相手のトップスの下に手を入れて、お腹をなでて。"],"C15":["ベルトライン","相手のウエストラインに沿って、腰骨から腰骨までキスして。"],"C16":["相手の手、あなたの選択","相手の手を取って、触れてほしい場所に置いて。"],"C17":["お尻","キスしながら、両手で相手のお尻をなでて。"],"C18":["うねり","相手に体を密着させ、ゆっくり腰をくねらせて。"],"C19":["裸の背中","{son haut}を脱がせて、背中全体にキスして。"],"C20":["いたずらな舌","キスはせずに、舌先で相手の唇をなぞって。"],"C21":["押さえた手首","相手の手首を頭の上で押さえて、首すじにキスして。"],"C22":["秘密の下着","今着けている下着をパートナーに説明して。相手は確かめてもOK。"],"C23":["心のシャッター","{ton vêtement}を脱いで、できるだけ官能的なポーズを10秒キープ。"],"C24":["欲張りな唇","相手の腕の内側を、手首から脇までキスしながら甘噛みして。"],"C25":["吐息","相手が本当に欲しくなったときに出る声を、耳元で聞かせて。"],"C26":["壁ドン","相手をそっと壁に押しつけて、情熱的にキスして。"],"C27":["おへそ","相手のおへそにキスして、2センチ下へ。"],"C28":["からめた脚","長いキスの間、相手の腰に脚をからめて。"],"C29":["手は禁止","手を使わず、口だけで触れて相手をその気にさせて。"],"C30":["服の交換","服を1枚交換して、ゲームの最後まで着ていて。"],"C31":["高まる欲望","なんて情熱！ パートナーの手を好きな場所へ導いていいよ。"],"C32":["官能の加速","相手の首のいちばん敏感なところに、情熱的にキスして。"],"C33":["特権","パートナーが{son vêtement}を脱ぎます。"],"C34":["玉座","楽な姿勢になって、お腹にキスしてもらって。"],"C35":["いたずらジョーカー","このジョーカーを取っておいて。ゲーム中、あとで1回お題を断れます。"],"C36":["主導権","30秒間、パートナーはあなたの言うとおりにします（ゲームの範囲内で）。"],"C37":["いたずらな気まぐれ","{ton vêtement}を脱ぐか、パートナーに脱がせてもらって。"],"C38":["官能のおしおき","相手のお腹か腰にキスして。"],"C39":["軽くペチン","いたずらっぽくお尻を軽くたたかれます。"],"C40":["ひざまずいて","おわびに、ひざまずいて相手の太ももにキスして。"],"C41":["手なし","次の自分の番まで、手を使ってはいけません。"],"C42":["なくした服","パートナーが{ton vêtement}を脱ぐよう要求します。"],"C43":["羽根のぞくぞく","舌先かごく軽い指先で、相手の胸をなでて。"],"C44":["太ももに羽根","羽根か指先で、相手の内ももをなでて。"],"C45":["お腹","相手の素肌のお腹を、おへそから胸までなでて。"],"C46":["腰のくぼみ","相手の腰のくぼみとお尻の始まりをなでて。"],"C47":["目隠しの羽根","相手は目を閉じたまま、体のどこをなでられているか当ててね。"],"C48":["禁断のくすぐり","相手のくすぐったい場所をなでて。笑ったら{son vêtement}を脱ぎます。"],"C49":["奪うキス","相手のひざに座って（または引き寄せて）、熱いキスをして。"],"C50":["氷のキス","氷を口に含んでから、相手の首すじにキスして。"],"C51":["谷間にキス","相手の胸の谷間、または胸の真ん中にキスして。"],"C52":["炎のキス","相手の髪に手を入れ、体を密着させて激しくキスして。"],"C53":["逆さまキス","スパイダーマンのように、逆さまでキスして。"],"C54":["腰骨","ウエストのすぐ上、相手の腰骨にキスして。"],"C55":["ヒップマッサージ","相手の腰、ヒップ、お尻をゆっくりマッサージして。"],"C56":["オイルマッサージ","オイルかクリームを少し使って、相手の素肌の背中をマッサージして。"],"C57":["太もも","相手の太ももの裏を、ゆっくり上へとマッサージして。"],"C58":["胸のマッサージ","下着の上から、または素肌に直接、相手の胸をマッサージして。"],"C59":["相手の上に座って","相手の背中に座って、肩をマッサージして。"],"C60":["唇でマッサージ","唇だけで相手のうなじをマッサージして。"],"C61":["いたずら真実か挑戦か","真実：私の体でいちばんそそられるところは？ 挑戦：{son vêtement}を歯か片手だけで脱がせて。"],"C62":["真実か挑戦か：場所","真実：私と愛し合いたいいちばん大胆な場所は？ 挑戦：その場面を演じて。"],"C63":["真実か挑戦か：思い出","真実：ふたりのいちばん熱い瞬間は？ 挑戦：その始まりを再現して。"],"C64":["真実か挑戦か：夢","真実：私のエッチな夢を見たことある？ 挑戦：その夢を耳元で話して。"],"C65":["真実か挑戦か：ランジェリー","真実：私に着てほしいランジェリーや服は？ 挑戦：私に触れながら説明して。"],"C66":["真実か挑戦か：ゾーン","真実：いちばん敏感な場所は？ 挑戦：私が目を閉じたまま見つけさせて。"],"C67":["いたずらガチョウ","出目が2倍！ 先へ進む前に、大胆な愛撫をひとつ。"],"C68":["生意気なガチョウ","出目2倍！ パートナーが{ses 2 vêtements}を脱ぎます。"],"C69":["食いしん坊のガチョウ","出目2倍！ 相手の体のキスしたい場所を1つ選んで。"],"C70":["スローモーション・ストリップ","踊りながら、{ton vêtement}をできるだけゆっくり脱いで。"],"C71":["熟練の手","相手の唇から一度も離れずに、{son vêtement}を脱がせて。"],"C72":["小さな甘噛み","相手の下唇を、それから首すじをやさしく甘噛みして。"],"C73":["下りていく吐息","触れずに、相手の首からおへそまで息を吹きかけて。"],"C74":["欲張りなお腹","相手のお腹をキスでいっぱいにして。"],"C75":["差し出された背中","相手の背中に、うなじから腰までキスして。"],"C76":["禁止ゾーン","デリケートな部分以外、相手の体じゅうをなでて。"],"C77":["ベルト","片手だけで相手のベルト（またはズボンのボタン）を外して。"],"C78":["太ももに手を","相手の太ももに手を置いて、行きすぎないようにゆっくり上へ。"],"C79":["低い声","あとで相手に何をするか、とても低い声で伝えて。"],"C80":["ぴったり密着","体を相手に押しつけて、あなたの欲望を感じさせて。"],"C81":["目で脱がす","想像していることを声に出しながら、目線で相手を脱がせて。"],"C82":["おへそのまわり","相手のおへそのまわりにキスして、やさしくなめて。"],"C83":["後ろポケット","相手のズボンの後ろポケットに手を入れて、引き寄せて。"],"C84":["ふたりで脱ぐ","あなたが{ton vêtement}を脱いで、それから{son vêtement}を脱がせて。"],"C85":["反る背中","相手の腰のくぼみをなでて、背中を反らせて。"],"C86":["相手の香り","首から肩まで相手の香りを吸い込んで、その香りを言葉にして。"],"C87":["エッチなひと言","相手の耳たぶを甘噛みして、エッチな言葉をささやいて。"],"C88":["セクシーポーズ","いちばんセクシーなポーズをとって、触れずに見つめてもらって。"],"C89":["密着ダンス","相手の手を自分のお尻に置いてもらい、体を寄せて踊って。"],"C90":["腰のくぼみ","相手の腰のくぼみにキスして。"],"C91":["布のきわ","相手の胸の上のほう、布のぎりぎりのところにキスして。"],"C92":["ため息","相手がため息をもらすまで首すじにキスして。"],"C93":["導いて","相手が下着の上から、自分の体の上であなたの手を導きます。"],"C94":["差し出す場所","パートナーがあなたの体の場所を1つ選びます。そこを差し出してキスしてもらって。"],"C95":["プチ・ストリップ","本物のストリップのように、音楽に合わせて{ton vêtement}を脱いで。"],"C96":["太ももの付け根","下着のきわぎりぎりで、相手の太ももの上のほうをなでて。"],"C97":["じらし","唇を近づけては離し、それを3回くり返してからキスして。"],"C98":["トップスの下","トップスの下に手を滑り込ませて、相手の腰をマッサージして。"],"C99":["エッチな秘密","相手に飛びつきたくなったことがある場所を白状して。"],"T01":["一時的な服従","ひとりが手を背中に回したまま、もうひとりが体じゅうにキスして愛撫して。"],"T02":["秘密の探検","相手の下着の中に手を滑り込ませて、ゆっくり愛撫して。"],"T03":["味わう","相手の胸をやさしくキスしてなめて。"],"T04":["速攻ストリップ","相手の前で体をくねらせながら、{tes 2 vêtements}を超官能的に脱いで。"],"T05":["熱い吐息","下着の上から相手のデリケートな部分に口を近づけ、熱い息を吹きかけて。"],"T06":["妄想を声に","ゲームが終わったらすぐ相手にしたいことを、詳しく話して。"],"T07":["一糸まとわず","相手を見つめながら、{tous tes vêtements}をゆっくり脱いで。次の自分の番までそのままで。"],"T08":["肌と肌","キスはせずに、素肌どうしをこすり合わせて。"],"T09":["ゲームマスター","45秒間、パートナーがあなたにすることをすべてあなたが決めます。"],"T10":["目隠し","相手の次の番が終わるまで目隠しをして、好きな場所を愛撫して。"],"T11":["炎の舌","舌で相手の首からおへそまで道を描いて。"],"T12":["なすがまま","横になって。パートナーが好きな場所にキスします。あなたは動いてはいけません。"],"T13":["ひとりで","相手の目を見つめながら、相手の前で自分を愛撫して。"],"T14":["燃える氷","相手の裸の体に氷を滑らせ、その場所を口で温めて。"],"T15":["導かれる手","相手が、触れてほしい場所と触れ方どおりにあなたの手を導きます。"],"T16":["内もも","相手の内ももにキスして甘噛みしながら、だんだん上へ。"],"T17":["ラップダンス","相手に熱いラップダンスを。相手はあなたに触れてはいけません。"],"T18":["歯で下着を","相手の前で{ton dessous caché}を脱いで、着ていた服をまた身に着けて。"],"T19":["あえぎ声","相手からあえぎ声がもれるまで愛撫して。"],"T20":["サプライズ体位","体位を1つ選んで、服を着たままでも脱いででも、20秒間その体勢になって。"],"T21":["壁ぎわ","相手を壁に押しつけて、あなたの欲望をすべて感じさせて。"],"T22":["ゆっくり愛撫","相手のデリケートな部分を、できるだけゆっくり愛撫して。"],"T23":["懺悔室","いちばん秘密の妄想を、遠回しにせず打ち明けて。"],"T24":["温かいオイル","相手の体にオイルを少し垂らして、自分の体で塗り広げて。"],"T25":["指1本だけ","指1本だけで、好きな場所をぞくっとさせて。"],"T26":["究極のじらし","相手のデリケートな部分に口を近づけ、最後の瞬間で止めて。3回。"],"T27":["鏡","相手があなたにする愛撫を、そっくりそのまま返して。"],"T28":["声を出さずに","相手を親密に愛撫して。相手は声を出してはいけません。我慢できなかったらお題を1つ追加。"],"T29":["おもちゃ","持っていたら、おもちゃを出してお互いに使って。"],"T30":["ご褒美","ゲームの最初から相手が夢見ていた愛撫をしてあげて。"],"T31":["快楽の波","もうひとりのパートナーは、すぐに{son vêtement}を脱がなければなりません。"],"T32":["熱い衝動","相手の内ももに、ゆっくり上へとキスして。"],"T33":["快楽のクーポン","パートナーはあなたの好きな親密な愛撫を1回してくれます。"],"T34":["欲望の玉座","横になって、されるがままに。"],"T35":["1ターンの奴隷","次の自分の番まで、パートナーはあなたのすべての望みに従います。"],"T36":["燃える加速","相手の体の、素肌が出ているところすべてにキスして。"],"T37":["甘いおしおき","官能的にお尻をたたかれたあと、とろけるような愛撫を受けて。"],"T38":["あらわに","{ton vêtement}を脱いで。"],"T39":["縛られて","次の自分の番まで、手を縛られたまま（スカーフ、ネクタイ）。"],"T40":["ご奉仕","相手が選んだ親密な愛撫をしてあげて。"],"T41":["おあずけ","相手はあなたを愛撫しますが、あなたは相手に触れてはいけません。"],"T42":["燃えるおしおき","ひざまずいて、相手が指さすところにキスして。"],"T43":["燃える愛撫","唇と舌で、おへそから口まで燃えるような道を描いて。"],"T44":["秘密の羽根","羽根か指先で、相手のデリケートな部分をなでて。"],"T45":["羽根と氷","相手の胸の上で、羽根（または指）と氷を交互に使って。"],"T46":["全身ぞくぞく","頭からつま先まで、相手の裸の体全体をなでて。"],"T47":["乳首","舌で相手の乳首をなでて。"],"T48":["脚の付け根","脚の付け根のくぼみを、片側ずつ、それ以上は進まずになでて。"],"T49":["ワイルドなキス","パートナーを引き寄せ、お尻をなでながら情熱的にキスして。"],"T50":["秘密のキス","相手のデリケートな部分に、やさしくキスして。"],"T51":["裸のキス","裸のまま、体をぴったり重ねてキスして。"],"T52":["下りていくキス","相手の唇から始めて、下腹部までキスしながら下りていって。"],"T53":["欲張りなキス","相手の胸に、欲張りにキスして。"],"T54":["熱冷キス","温かい（または冷たい）ものをひと口飲んでから、デリケートな部分にキスして。"],"T55":["ボディマッサージ","全身を使った官能マッサージで、自分の体を相手の体にこすりつけて。"],"T56":["秘密のマッサージ","オイルを少し使って、相手のデリケートな部分をやさしくマッサージして。"],"T57":["ヌードマッサージ","どこも避けずに、相手の裸の体全体をマッサージして。"],"T58":["お尻のマッサージ","オイルを使って、相手のお尻をじっくりマッサージして。"],"T59":["口でマッサージ","口と舌だけで相手の体をマッサージして。"],"T60":["仕上げのマッサージ","相手が望む場所でマッサージを締めくくって。"],"T61":["情熱の真実か挑戦か","真実：私との人に言えない妄想は？ 挑戦：パートナーのデリケートな部分にキスして。"],"T62":["真実か挑戦か：絶頂","真実：何をされるといちばん早くイク？ 挑戦：見せて。"],"T63":["真実か挑戦か：場所","真実：次に私と愛し合いたい場所は？ 挑戦：そこで想像している体位になって。"],"T64":["真実か挑戦か：おもちゃ","真実：私と試してみたいおもちゃは？ 挑戦：その効果を手でまねして。"],"T65":["真実か挑戦か：大胆さ","真実：試してみたいいちばん大胆なことは？ 挑戦：私を愛撫しながら説明して。"],"T66":["真実か挑戦か：お気に入り","真実：私とのお気に入りの体位は？ 挑戦：20秒間その体勢になろう。"],"T67":["燃えるガチョウ","出目2倍！ 69マスへ一直線。お祝いに燃えるようなキスを交わして。"],"T68":["欲張りガチョウ","出目2倍！ パートナーがあなたをとても親密に愛撫します。"],"T69":["恥知らずなガチョウ","出目2倍！ あなたは{tous tes vêtements}を脱ぎ、パートナーも{tous ses vêtements}を脱ぎます。できるならゲームを最初からやり直して。"],"T70":["大公開","{ses 2 vêtements}をゆっくり脱がせて、あらわになったところすべてにキスして。"],"T71":["素肌","{ton vêtement}を脱いで、自分の肌を相手の肌に重ねて。"],"T72":["両手いっぱい","相手の胸（または胸板）を両手で包んでキスして。"],"T73":["布越しに","相手が震えるのを感じるまで、下着の上からデリケートな部分を愛撫して。"],"T74":["最後の壁","相手の太ももにキスしながら、{son dessous}をゆっくり脱がせて。"],"T75":["あなたの前で裸に","相手が見ています。{tous tes vêtements}を1枚ずつ脱いで。"],"T76":["好奇心旺盛な舌","相手の内ももを、脚の付け根までゆっくりなめて。"],"T77":["差し出す体","横になって。相手が好きな場所であなたの裸の体にキスします。"],"T78":["秘密のオイル","デリケートな部分をかすめながら、オイルで相手のお尻と太ももをマッサージして。"],"T79":["オーラルの悦び","相手のデリケートな部分を口で愛撫してあげて。"],"T80":["魔法の指","リズムを変えながら、指先で相手のデリケートな部分を愛撫して。"],"T81":["乳首を","相手の乳首を交互に甘噛みしてなめて。"],"T82":["肌と肌を重ねて","裸で重なり合い、ゆっくり体を動かして。"],"T83":["教えてあげる","相手の手を自分のデリケートな部分に導いて、好きなリズムを教えて。"],"T84":["向かい合って","触れ合わずに、向かい合ってそれぞれ自分を愛撫して。"],"T85":["ぎりぎりで","相手を親密に愛撫して、我慢できなくなる直前で止めて。"],"T86":["69","30秒間、69の体位になって。"],"T87":["反らせた腰","相手は四つんばいに。相手の腰とお尻にキスして。"],"T88":["胸に氷","相手の胸に氷を滑らせてから、口で温めて。"],"T89":["熱い命令","相手に熱い命令をひとつ。相手はすぐに実行しなければなりません。"],"T90":["裸のラップダンス","全裸でラップダンスをしてあげて。"],"T91":["甘噛み","相手のお尻と内ももを甘噛みして。"],"T92":["うなじから足首まで","相手をうつぶせにして、うなじから足首まで体にキスして。"],"T93":["おねだりして","デリケートな部分以外の全身にキスして、相手がおねだりするまで続けて。"],"T94":["ふたりでストリップ","脱がせ合って。あなたは{son vêtement}を、相手は{ton vêtement}を脱がせます。"],"T95":["こすりつけて","相手の上に座って、デリケートな部分に腰をこすりつけて。"],"T96":["秘密の吐息","相手のあらわなデリケートな部分に、そっと息を吹きかけて。"],"T97":["見つめ合って","相手を親密に愛撫して。相手はずっとあなたの目を見つめていなければなりません。"],"T98":["シャワーで","一緒にシャワーへ行って官能的に泡立て合って。無理なら、相手の裸の体の上で手を使ってまねして。"],"T99":["予告編","69マスで待っていることを、少しだけ味わわせてあげて。"]};
     </script>
     <!-- LANG_PACKS:END -->
+    <!-- GARDE-ROBE : vêtements réels que chaque joueur coche avant la partie (9 langues) -->
+    <script>
+        // Chaque vêtement appartient à une ou plusieurs « piles » (haut, bas, pieds) avec une couche :
+        // on ne retire un vêtement qu'une fois retirés ceux d'une couche inférieure de la même pile
+        // (le pull avant le t-shirt, la jupe avant les collants, le pantalon avant le boxer…).
+        // order = ordre dans lequel le jeu fait tomber les vêtements pour {ton vêtement}.
+        const GARMENTS = {
+            chaussures:  { icon: "👟", order: 0,  chains: { pieds: 0 } },
+            chaussettes: { icon: "🧦", order: 1,  chains: { pieds: 1 } },
+            veste:       { icon: "🧥", order: 2,  chains: { haut: 0 } },
+            pull:        { icon: "🧶", order: 3,  chains: { haut: 1 } },
+            chemise:     { icon: "👔", order: 4,  chains: { haut: 2 } },
+            tshirt:      { icon: "👕", order: 5,  chains: { haut: 3 } },
+            debardeur:   { icon: "🎽", order: 6,  chains: { haut: 4 } },
+            robe:        { icon: "👗", order: 7,  chains: { haut: 2, bas: 1 } },
+            pantalon:    { icon: "👖", order: 8,  chains: { bas: 1 } },
+            short:       { icon: "🩳", order: 8,  chains: { bas: 1 } },
+            jupe:        { icon: "💃", order: 8,  chains: { bas: 1 } },
+            collants:    { icon: "🦵", order: 9,  chains: { bas: 2 } },
+            sg:          { icon: "👙", order: 10, chains: { haut: 5 } },
+            dessous:     { icon: "🩲", order: 11, chains: { bas: 3 } }
+        };
+        const GARMENT_LIST = Object.keys(GARMENTS);
+        const DEFAULT_WEAR = {
+            f: ["chaussures", "tshirt", "pantalon", "sg", "dessous"],
+            h: ["chaussures", "chaussettes", "tshirt", "pantalon", "dessous"]
+        };
+
+        // Mots par langue. items[id] = [libellé de la case à cocher, nom, genre] ou { f: [...], h: [...] } selon le sexe.
+        // phrase(nom, genre, mien, sexe du porteur) → « ton pull », « sa jupe », « her bra », « seinen Pullover »…
+        const WARDROBE_LANG = {
+            fr: {
+                phrase: (n, g, mine) => (mine ? { m: "ton ", f: "ta ", p: "tes " } : { m: "son ", f: "sa ", p: "ses " })[g] + n,
+                items: {
+                    chaussures: ["Chaussures", "chaussures", "p"], chaussettes: ["Chaussettes", "chaussettes", "p"],
+                    veste: ["Veste / gilet", "veste", "f"], pull: ["Pull / sweat", "pull", "m"],
+                    chemise: { f: ["Chemisier", "chemisier", "m"], h: ["Chemise", "chemise", "f"] },
+                    tshirt: ["T-shirt / top", "t-shirt", "m"], debardeur: ["Débardeur", "débardeur", "m"], robe: ["Robe", "robe", "f"],
+                    pantalon: ["Pantalon / jean", "pantalon", "m"], short: ["Short", "short", "m"], jupe: ["Jupe", "jupe", "f"],
+                    collants: ["Collants / bas", "collants", "p"], sg: ["Soutien-gorge", "soutien-gorge", "m"],
+                    dessous: { f: ["Culotte / string", "culotte", "f"], h: ["Boxer / slip", "boxer", "m"] }
+                },
+                ui: {
+                    "wear.title": "Ce que je porte",
+                    "wear.intro": "{name}, touche les vêtements que tu portes vraiment ce soir. Le jeu suivra ton déshabillage pièce par pièce.",
+                    "wear.hint": "Le jeu fait tomber d'abord les chaussures et les vêtements du dessus, puis les sous-vêtements.",
+                    "wear.count": "{n} vêtement(s) coché(s)", "wear.none": "Rien de coché : déjà nu·e ?",
+                    "wear.next": "Joueur suivant ›", "wear.back": "‹ Retour", "wear.save": "Enregistrer",
+                    "setup.next": "Suivant ›", "tenues.edit": "✎ Changer ce que je porte",
+                    "rules.tenues": "**Tenues :** avant la partie, chacun touche les vêtements qu'il porte vraiment (pull, t-shirt, chaussures, pantalon, boxer…). Le jeu suit ensuite le déshabillage pièce par pièce, dans un ordre logique (le pull avant le t-shirt, le pantalon avant le boxer) et ne propose que des gages possibles : pas de gage « torse nu » tant qu'il reste un haut. Correction possible dans Menu › Tenues."
+                }
+            },
+            nl: {
+                phrase: (n, g, mine, sx) => (mine ? "je " : sx === "f" ? "haar " : "zijn ") + n,
+                items: {
+                    chaussures: ["Schoenen", "schoenen"], chaussettes: ["Sokken", "sokken"],
+                    veste: ["Jas / vest", "jas"], pull: ["Trui / sweater", "trui"],
+                    chemise: { f: ["Blouse", "blouse"], h: ["Hemd", "hemd"] },
+                    tshirt: ["T-shirt / topje", "T-shirt"], debardeur: ["Singlet", "singlet"], robe: ["Jurk / kleedje", "jurk"],
+                    pantalon: ["Broek / jeans", "broek"], short: ["Short", "short"], jupe: ["Rok", "rok"],
+                    collants: ["Panty / kousen", "panty"], sg: ["Beha", "beha"],
+                    dessous: { f: ["Slipje / string", "slipje"], h: ["Boxer / slip", "boxer"] }
+                },
+                ui: {
+                    "wear.title": "Wat ik draag",
+                    "wear.intro": "{name}, tik op de kleren die je vanavond echt draagt. Het spel volgt hoe je je stuk voor stuk uitkleedt.",
+                    "wear.hint": "Eerst gaan de schoenen en de bovenste kleren uit, daarna het ondergoed.",
+                    "wear.count": "{n} kledingstuk(ken) aangeduid", "wear.none": "Niets aangeduid: al naakt?",
+                    "wear.next": "Volgende speler ›", "wear.back": "‹ Terug", "wear.save": "Opslaan",
+                    "setup.next": "Volgende ›", "tenues.edit": "✎ Wijzig wat ik draag",
+                    "rules.tenues": "**Kledij:** vóór het spel tikt iedereen de kleren aan die hij/zij echt draagt (trui, T-shirt, schoenen, broek, boxer…). Daarna volgt het spel het uitkleden stuk voor stuk, in een logische volgorde (trui vóór T-shirt, broek vóór boxer), en stelt het alleen mogelijke opdrachten voor: geen opdracht met ontblote borst zolang er nog een top aan is. Corrigeren kan in Menu › Kledij."
+                }
+            },
+            en: {
+                phrase: (n, g, mine, sx) => (mine ? "your " : sx === "f" ? "her " : "his ") + n,
+                items: {
+                    chaussures: ["Shoes", "shoes"], chaussettes: ["Socks", "socks"],
+                    veste: ["Jacket / cardigan", "jacket"], pull: ["Jumper / sweatshirt", "jumper"],
+                    chemise: { f: ["Blouse", "blouse"], h: ["Shirt", "shirt"] },
+                    tshirt: ["T-shirt / top", "T-shirt"], debardeur: ["Tank top", "tank top"], robe: ["Dress", "dress"],
+                    pantalon: ["Trousers / jeans", "trousers"], short: ["Shorts", "shorts"], jupe: ["Skirt", "skirt"],
+                    collants: ["Tights / stockings", "tights"], sg: ["Bra", "bra"],
+                    dessous: { f: ["Panties / thong", "panties"], h: ["Boxers / briefs", "boxers"] }
+                },
+                ui: {
+                    "wear.title": "What I'm wearing",
+                    "wear.intro": "{name}, tap the clothes you're really wearing tonight. The game will follow your undressing piece by piece.",
+                    "wear.hint": "Shoes and outer layers come off first, underwear last.",
+                    "wear.count": "{n} item(s) selected", "wear.none": "Nothing selected: already naked?",
+                    "wear.next": "Next player ›", "wear.back": "‹ Back", "wear.save": "Save",
+                    "setup.next": "Next ›", "tenues.edit": "✎ Change what I'm wearing",
+                    "rules.tenues": "**Outfits:** before the game, everyone taps the clothes they're really wearing (jumper, T-shirt, shoes, trousers, boxers…). The game then follows the undressing piece by piece, in a logical order (jumper before T-shirt, trousers before boxers), and only offers dares that are possible: no topless dare while a top is still on. You can correct it in Menu › Outfits."
+                }
+            },
+            de: {
+                phrase: (n, g, mine, sx) => {
+                    const P = mine ? { m: "deinen ", f: "deine ", n: "dein ", p: "deine " }
+                        : sx === "f" ? { m: "ihren ", f: "ihre ", n: "ihr ", p: "ihre " } : { m: "seinen ", f: "seine ", n: "sein ", p: "seine " };
+                    return P[g] + n;
+                },
+                items: {
+                    chaussures: ["Schuhe", "Schuhe", "p"], chaussettes: ["Socken", "Socken", "p"],
+                    veste: ["Jacke / Strickjacke", "Jacke", "f"], pull: ["Pullover / Sweatshirt", "Pullover", "m"],
+                    chemise: { f: ["Bluse", "Bluse", "f"], h: ["Hemd", "Hemd", "n"] },
+                    tshirt: ["T-Shirt / Top", "T-Shirt", "n"], debardeur: ["Tanktop", "Tanktop", "n"], robe: ["Kleid", "Kleid", "n"],
+                    pantalon: ["Hose / Jeans", "Hose", "f"], short: ["Shorts", "Shorts", "p"], jupe: ["Rock", "Rock", "m"],
+                    collants: ["Strumpfhose / Strümpfe", "Strumpfhose", "f"], sg: ["BH", "BH", "m"],
+                    dessous: { f: ["Slip / String", "Slip", "m"], h: ["Boxershorts / Slip", "Boxershorts", "p"] }
+                },
+                ui: {
+                    "wear.title": "Was ich trage",
+                    "wear.intro": "{name}, tippe auf die Kleidung, die du heute Abend wirklich trägst. Das Spiel verfolgt dein Ausziehen Stück für Stück.",
+                    "wear.hint": "Zuerst fallen Schuhe und die oberen Schichten, die Unterwäsche zuletzt.",
+                    "wear.count": "{n} Kleidungsstück(e) gewählt", "wear.none": "Nichts gewählt: schon nackt?",
+                    "wear.next": "Nächster Spieler ›", "wear.back": "‹ Zurück", "wear.save": "Speichern",
+                    "setup.next": "Weiter ›", "tenues.edit": "✎ Ändern, was ich trage",
+                    "rules.tenues": "**Kleidung:** Vor dem Spiel tippt jeder auf die Kleidung, die er wirklich trägt (Pullover, T-Shirt, Schuhe, Hose, Boxershorts…). Danach verfolgt das Spiel das Ausziehen Stück für Stück in einer logischen Reihenfolge (Pullover vor T-Shirt, Hose vor Boxershorts) und schlägt nur mögliche Aufgaben vor: keine Oben-ohne-Aufgabe, solange noch ein Oberteil an ist. Korrigieren kannst du das unter Menü › Kleidung."
+                }
+            },
+            es: {
+                phrase: (n, g, mine) => (mine ? (g === "p" ? "tus " : "tu ") : (g === "p" ? "sus " : "su ")) + n,
+                items: {
+                    chaussures: ["Zapatos", "zapatos", "p"], chaussettes: ["Calcetines", "calcetines", "p"],
+                    veste: ["Chaqueta / rebeca", "chaqueta"], pull: ["Jersey / sudadera", "jersey"],
+                    chemise: { f: ["Blusa", "blusa"], h: ["Camisa", "camisa"] },
+                    tshirt: ["Camiseta / top", "camiseta"], debardeur: ["Camiseta de tirantes", "camiseta de tirantes"], robe: ["Vestido", "vestido"],
+                    pantalon: ["Pantalón / vaqueros", "pantalón"], short: ["Pantalón corto", "pantalón corto"], jupe: ["Falda", "falda"],
+                    collants: ["Medias / pantis", "medias", "p"], sg: ["Sujetador", "sujetador"],
+                    dessous: { f: ["Bragas / tanga", "bragas", "p"], h: ["Bóxer / calzoncillos", "bóxer"] }
+                },
+                ui: {
+                    "wear.title": "Lo que llevo",
+                    "wear.intro": "{name}, toca la ropa que de verdad llevas esta noche. El juego seguirá cómo te desnudas prenda a prenda.",
+                    "wear.hint": "Primero caen los zapatos y las prendas de encima; la ropa interior, al final.",
+                    "wear.count": "{n} prenda(s) marcada(s)", "wear.none": "Nada marcado: ¿ya sin ropa?",
+                    "wear.next": "Siguiente jugador ›", "wear.back": "‹ Volver", "wear.save": "Guardar",
+                    "setup.next": "Siguiente ›", "tenues.edit": "✎ Cambiar lo que llevo",
+                    "rules.tenues": "**Ropa:** antes de la partida, cada uno toca la ropa que de verdad lleva (jersey, camiseta, zapatos, pantalón, bóxer…). Luego el juego sigue el desnudo prenda a prenda, en un orden lógico (el jersey antes que la camiseta, el pantalón antes que el bóxer), y solo propone retos posibles: nada de retos con el torso desnudo mientras quede una prenda arriba. Puedes corregirlo en Menú › Ropa."
+                }
+            },
+            pt: {
+                phrase: (n, g, mine, sx) => mine
+                    ? { m: "o teu ", f: "a tua ", mp: "os teus ", fp: "as tuas " }[g] + n
+                    : { m: "o ", f: "a ", mp: "os ", fp: "as " }[g] + n + (sx === "f" ? " dela" : " dele"),
+                items: {
+                    chaussures: ["Sapatos", "sapatos", "mp"], chaussettes: ["Meias", "meias", "fp"],
+                    veste: ["Casaco / cardigã", "casaco", "m"], pull: ["Camisola / sweat", "camisola", "f"],
+                    chemise: { f: ["Blusa", "blusa", "f"], h: ["Camisa", "camisa", "f"] },
+                    tshirt: ["T-shirt / top", "t-shirt", "f"], debardeur: ["Top de alças", "top de alças", "m"], robe: ["Vestido", "vestido", "m"],
+                    pantalon: ["Calças / jeans", "calças", "fp"], short: ["Calções", "calções", "mp"], jupe: ["Saia", "saia", "f"],
+                    collants: ["Collants / meias", "collants", "mp"], sg: ["Soutien", "soutien", "m"],
+                    dessous: { f: ["Cuecas / fio dental", "cuecas", "fp"], h: ["Boxers / slip", "boxers", "mp"] }
+                },
+                ui: {
+                    "wear.title": "O que tenho vestido",
+                    "wear.intro": "{name}, toca nas peças que tens mesmo vestidas esta noite. O jogo vai seguir o teu despir peça a peça.",
+                    "wear.hint": "Primeiro saem os sapatos e as peças de cima; a roupa interior fica para o fim.",
+                    "wear.count": "{n} peça(s) escolhida(s)", "wear.none": "Nada escolhido: já sem roupa?",
+                    "wear.next": "Próximo jogador ›", "wear.back": "‹ Voltar", "wear.save": "Guardar",
+                    "setup.next": "Seguinte ›", "tenues.edit": "✎ Mudar o que tenho vestido",
+                    "rules.tenues": "**Roupa:** antes do jogo, cada um toca nas peças que tem mesmo vestidas (camisola, t-shirt, sapatos, calças, boxers…). Depois o jogo segue o despir peça a peça, numa ordem lógica (a camisola antes da t-shirt, as calças antes dos boxers), e só propõe desafios possíveis: nada de tronco nu enquanto houver uma peça em cima. Podes corrigir em Menu › Roupa."
+                }
+            },
+            it: {
+                phrase: (n, g, mine) => (mine ? { m: "il tuo ", f: "la tua ", mp: "i tuoi ", fp: "le tue " } : { m: "il suo ", f: "la sua ", mp: "i suoi ", fp: "le sue " })[g] + n,
+                items: {
+                    chaussures: ["Scarpe", "scarpe", "fp"], chaussettes: ["Calzini", "calzini", "mp"],
+                    veste: ["Giacca / cardigan", "giacca", "f"], pull: ["Maglione / felpa", "maglione", "m"],
+                    chemise: { f: ["Camicetta", "camicetta", "f"], h: ["Camicia", "camicia", "f"] },
+                    tshirt: ["T-shirt / top", "maglietta", "f"], debardeur: ["Canottiera", "canottiera", "f"], robe: ["Vestito", "vestito", "m"],
+                    pantalon: ["Pantaloni / jeans", "pantaloni", "mp"], short: ["Pantaloncini", "pantaloncini", "mp"], jupe: ["Gonna", "gonna", "f"],
+                    collants: ["Collant / calze", "collant", "mp"], sg: ["Reggiseno", "reggiseno", "m"],
+                    dessous: { f: ["Mutandine / perizoma", "mutandine", "fp"], h: ["Boxer / slip", "boxer", "mp"] }
+                },
+                ui: {
+                    "wear.title": "Cosa indosso",
+                    "wear.intro": "{name}, tocca i capi che indossi davvero stasera. Il gioco seguirà il tuo spogliarti capo per capo.",
+                    "wear.hint": "Prima vanno via le scarpe e gli strati sopra, la biancheria per ultima.",
+                    "wear.count": "{n} capo/i selezionato/i", "wear.none": "Niente selezionato: già nudo/a?",
+                    "wear.next": "Giocatore successivo ›", "wear.back": "‹ Indietro", "wear.save": "Salva",
+                    "setup.next": "Avanti ›", "tenues.edit": "✎ Cambia cosa indosso",
+                    "rules.tenues": "**Abiti:** prima della partita, ognuno tocca i capi che indossa davvero (maglione, maglietta, scarpe, pantaloni, boxer…). Poi il gioco segue lo spogliarello capo per capo, in un ordine logico (il maglione prima della maglietta, i pantaloni prima dei boxer), e propone solo pegni possibili: niente pegni a torso nudo finché resta un capo sopra. Puoi correggere in Menu › Abiti."
+                }
+            },
+            pl: {
+                phrase: (n, g, mine) => (mine ? { m: "swój ", f: "swoją ", p: "swoje " }[g] : "") + n,
+                items: {
+                    chaussures: ["Buty", "buty", "p"], chaussettes: ["Skarpetki", "skarpetki", "p"],
+                    veste: ["Marynarka / kardigan", "marynarkę", "f"], pull: ["Sweter / bluza", "sweter", "m"],
+                    chemise: { f: ["Bluzka", "bluzkę", "f"], h: ["Koszula", "koszulę", "f"] },
+                    tshirt: ["T-shirt / top", "koszulkę", "f"], debardeur: ["Podkoszulek", "podkoszulek", "m"], robe: ["Sukienka", "sukienkę", "f"],
+                    pantalon: ["Spodnie / dżinsy", "spodnie", "p"], short: ["Szorty", "szorty", "p"], jupe: ["Spódnica", "spódnicę", "f"],
+                    collants: ["Rajstopy / pończochy", "rajstopy", "p"], sg: ["Stanik", "stanik", "m"],
+                    dessous: { f: ["Majtki / stringi", "majtki", "p"], h: ["Bokserki / slipy", "bokserki", "p"] }
+                },
+                ui: {
+                    "wear.title": "Co mam na sobie",
+                    "wear.intro": "{name}, dotknij ubrań, które naprawdę masz dziś na sobie. Gra będzie śledzić rozbieranie kawałek po kawałku.",
+                    "wear.hint": "Najpierw buty i wierzchnie warstwy, bielizna na końcu.",
+                    "wear.count": "Zaznaczone ubrania: {n}", "wear.none": "Nic nie zaznaczono: już nago?",
+                    "wear.next": "Następny gracz ›", "wear.back": "‹ Wstecz", "wear.save": "Zapisz",
+                    "setup.next": "Dalej ›", "tenues.edit": "✎ Zmień to, co mam na sobie",
+                    "rules.tenues": "**Ubrania:** przed grą każdy dotyka ubrań, które naprawdę ma na sobie (sweter, koszulka, buty, spodnie, bokserki…). Potem gra śledzi rozbieranie kawałek po kawałku, w logicznej kolejności (sweter przed koszulką, spodnie przed bokserkami), i proponuje tylko możliwe zadania: żadnego „topless”, dopóki zostało coś na górze. Poprawić można w Menu › Ubrania."
+                }
+            },
+            ja: {
+                phrase: (n, g, mine, sx) => (mine ? "あなたの" : sx === "f" ? "彼女の" : "彼の") + n,
+                items: {
+                    chaussures: ["靴", "靴"], chaussettes: ["靴下", "靴下"],
+                    veste: ["ジャケット／カーディガン", "ジャケット"], pull: ["セーター／スウェット", "セーター"],
+                    chemise: { f: ["ブラウス", "ブラウス"], h: ["シャツ", "シャツ"] },
+                    tshirt: ["Tシャツ／トップス", "Tシャツ"], debardeur: ["タンクトップ", "タンクトップ"], robe: ["ワンピース", "ワンピース"],
+                    pantalon: ["ズボン／ジーンズ", "ズボン"], short: ["ショートパンツ", "ショートパンツ"], jupe: ["スカート", "スカート"],
+                    collants: ["タイツ／ストッキング", "タイツ"], sg: ["ブラ", "ブラ"],
+                    dessous: { f: ["ショーツ／Tバック", "ショーツ"], h: ["ボクサーパンツ／ブリーフ", "ボクサーパンツ"] }
+                },
+                ui: {
+                    "wear.title": "今着ているもの",
+                    "wear.intro": "{name}、今夜実際に着ている服をタップしてね。ゲームが1枚ずつ脱いでいく様子を記録します。",
+                    "wear.hint": "まず靴と上に重ねた服、下着は最後です。",
+                    "wear.count": "{n}枚を選択中", "wear.none": "何も選んでいません：もう裸？",
+                    "wear.next": "次のプレイヤー ›", "wear.back": "‹ 戻る", "wear.save": "保存",
+                    "setup.next": "次へ ›", "tenues.edit": "✎ 着ているものを変更",
+                    "rules.tenues": "**服装：** ゲームの前に、各自が実際に着ている服（セーター、Tシャツ、靴、ズボン、ボクサーパンツ…）をタップします。その後ゲームは1枚ずつ脱いでいく様子を自然な順番（Tシャツの前にセーター、ボクサーパンツの前にズボン）で記録し、可能なお題だけを出します。上に服が残っている間は「上半身裸」のお題は出ません。修正は メニュー › 服装 で。"
+                }
+            }
+        };
+        // Les textes d'interface de la garde-robe rejoignent ceux de chaque langue
+        Object.entries(WARDROBE_LANG).forEach(([code, W]) => { if (LANG_PACKS[code]) Object.assign(LANG_PACKS[code].ui, W.ui); });
+    </script>
 
     <script>
         /**
@@ -1730,8 +1989,10 @@
                         sex: p.sex === "f" || p.sex === "h" ? p.sex : PLAYER_DEFAULTS[i].sex,
                         avatar: p.avatar || PLAYER_DEFAULTS[i].avatar,
                         pos: Math.min(TOTAL_CASES, Math.max(1, p.pos || 1)),
-                        off: Array.isArray(p.off) ? p.off.filter(k => TENUE_ITEMS[k]) : []
+                        off: Array.isArray(p.off) ? p.off.slice() : [],
+                        wear: Array.isArray(p.wear) ? p.wear.slice() : undefined
                     }));
+                    state.players.forEach(migrateTenue);
                     state.usedGages = Array.isArray(saved.usedGages) ? saved.usedGages : [];
                     state.currentPlayerIdx = (saved.currentPlayerIdx || 0) % state.players.length;
                     hasSavedGame = true;
@@ -2121,35 +2382,86 @@
         // La colonne « Tenue requise » empêche un gage de tomber trop tôt : « Partenaire nu », « Les deux torse nu »,
         // « Joueur avec haut »… (plusieurs conditions séparées par « + »). « Facultatif » : le retrait n'est pas noté
         // automatiquement (gage conditionnel ou Vérité ou défi), on le note d'une touche sur la carte.
-        const TENUE_ITEMS = {
-            haut:    { f: ["ton haut", "son haut"], h: ["ton haut", "son haut"], short: { f: "haut", h: "haut" } },
-            bas:     { f: ["ton pantalon (ou ta jupe)", "son pantalon (ou sa jupe)"], h: ["ton pantalon", "son pantalon"], short: { f: "pantalon / jupe", h: "pantalon" } },
-            sg:      { f: ["ton soutien-gorge", "son soutien-gorge"], short: { f: "soutien-gorge" } },
-            dessous: { f: ["ta culotte", "sa culotte"], h: ["ton boxer", "son boxer"], short: { f: "culotte", h: "boxer" } }
-        };
-        const TENUE_NEEDS = { sg: "haut", dessous: "bas" }; // on ne retire X qu'une fois Y retiré
+        // Vêtements réels : chaque joueur a p.wear (ce qu'il porte au début, coché avant la partie)
+        // et p.off (ce qu'il a déjà retiré). Les conditions « avec haut », « torse nu », « en sous-vêtements »…
+        // regardent les vêtements encore portés : avec un pull et un t-shirt, il faut retirer les deux pour être torse nu.
+        const TENUE_NEEDS = { sg: "haut", dessous: "bas" }; // ancien format (sauvegardes d'avant la garde-robe)
 
         function sexKey(p) { return p && p.sex === "f" ? "f" : "h"; }
-        function tenueOrder(p) { return sexKey(p) === "f" ? ["haut", "bas", "sg", "dessous"] : ["haut", "bas", "dessous"]; }
+        function defaultWear(sx) { return DEFAULT_WEAR[sx === "f" ? "f" : "h"].slice(); }
+        function wearList(p) {
+            if (!Array.isArray(p.wear)) p.wear = defaultWear(sexKey(p));
+            p.wear = GARMENT_LIST.filter(k => p.wear.includes(k));
+            return p.wear;
+        }
         function offList(p) { if (!Array.isArray(p.off)) p.off = []; return p.off; }
         function isOff(p, k) { return offList(p).includes(k); }
-        function remainingItems(p, extraOff = []) { return tenueOrder(p).filter(k => !isOff(p, k) && !extraOff.includes(k)); }
-        function isNude(p) { return remainingItems(p).length === 0; }
-        function tenuePack() { return langPack().tenue || LANG_PACKS.fr.tenue; }
-        function itemShort(p, k) {
-            const s = tenuePack().short[k] || LANG_PACKS.fr.tenue.short[k];
-            return (s && s[sexKey(p)]) || TENUE_ITEMS[k].short[sexKey(p)] || k;
+        function isOn(p, k, extraOff = []) { return wearList(p).includes(k) && !isOff(p, k) && !extraOff.includes(k); }
+        // Vêtements portés, dans l'ordre où ils tombent
+        function wornItems(p) { return wearList(p).slice().sort((a, b) => GARMENTS[a].order - GARMENTS[b].order); }
+        function itemsOn(p, extraOff = []) { return wornItems(p).filter(k => isOn(p, k, extraOff)); }
+        const isTop = k => GARMENTS[k].chains.haut !== undefined && k !== "sg";
+        const isBottom = k => GARMENTS[k].chains.bas !== undefined && k !== "dessous";
+        const isBody = k => GARMENTS[k].chains.haut !== undefined || GARMENTS[k].chains.bas !== undefined;
+        function hasTop(p) { return itemsOn(p).some(isTop); }
+        function hasBottom(p) { return itemsOn(p).some(isBottom); }
+        function isTopless(p) { return !itemsOn(p).some(k => GARMENTS[k].chains.haut !== undefined); }
+        // Nu = plus rien sur le corps (chaussures et chaussettes ne comptent pas)
+        function isNude(p) { return !itemsOn(p).some(isBody); }
+
+        // Ce qui empêche de retirer k : les vêtements encore portés par-dessus (même pile, couche inférieure)
+        function blockersOf(p, k, extraOff = []) {
+            const ch = GARMENTS[k].chains;
+            return itemsOn(p, extraOff).filter(j => j !== k && Object.entries(GARMENTS[j].chains).some(([c, layer]) => ch[c] !== undefined && layer < ch[c]));
         }
+        function canRemove(p, k, extraOff = []) { return isOn(p, k, extraOff) && blockersOf(p, k, extraOff).length === 0; }
+        // Les n prochains vêtements logiques (n = Infinity : tout ce qui reste)
+        function nextItems(p, extraOff = [], n = 1, filter = null) {
+            const off = extraOff.slice(), res = [];
+            while (res.length < n) {
+                const k = itemsOn(p, off).find(j => (!filter || filter(j)) && canRemove(p, j, off));
+                if (!k) break;
+                res.push(k); off.push(k);
+            }
+            return res;
+        }
+        function remainingItems(p, extraOff = []) { return nextItems(p, extraOff, Infinity); }
+        // {ton vêtement} : en Doux, les chaussures et chaussettes tombent d'abord ; en Coquin et Torride,
+        // le jeu vise d'abord les vrais vêtements et ne garde les pieds que pour la fin.
+        function genericItems(p, extraOff = [], n = 1) {
+            if (state.intensity === "doux") return nextItems(p, extraOff, n);
+            const body = nextItems(p, extraOff, n, isBody);
+            return body.length < n ? body.concat(nextItems(p, extraOff.concat(body), n - body.length)) : body;
+        }
+
+        function wardrobeLang() { return WARDROBE_LANG[currentLang] || WARDROBE_LANG.fr; }
+        function garmentEntry(k, sx, W = wardrobeLang()) {
+            let e = W.items[k] || WARDROBE_LANG.fr.items[k];
+            if (!Array.isArray(e)) e = e[sx] || e.h || e.f;
+            return e;
+        }
+        function garmentLabel(k, sx) { return garmentEntry(k, sx)[0]; }
+        // Nom court (« pull », « jupe »…) pour la petite note sous le gage
+        function itemShort(p, k) { return garmentEntry(k, sexKey(p))[1]; }
+        // « ton pull » / « sa jupe » / « her bra »…
+        function garmentPhrase(k, sx, mine) {
+            const W = wardrobeLang(), e = garmentEntry(k, sx, W);
+            return W.phrase(e[1], e[2] || "m", mine, sx);
+        }
+
+        function tenuePack() { return langPack().tenue || LANG_PACKS.fr.tenue; }
 
         function tenueStatus(p) {
             const f = sexKey(p) === "f";
             const st = tenuePack().status;
             const say = key => st[key][f ? 0 : 1];
             if (isNude(p)) return say("nude");
-            const haut = isOff(p, "haut"), bas = isOff(p, "bas"), dessous = isOff(p, "dessous");
-            const torse = haut && (!f || isOff(p, "sg"));
-            if (dessous && !bas) return say("hiddenOff");
+            const haut = !hasTop(p), bas = !hasBottom(p), dessous = !isOn(p, "dessous");
+            const torse = isTopless(p);
+            const anyOff = offList(p).some(k => isBody(k) && wearList(p).includes(k));
+            if (dessous && !bas && isOff(p, "dessous")) return say("hiddenOff");
             if (!haut && !bas) return say("dressed");
+            if (!anyOff && !(haut && bas)) return say("dressed");
             if (dessous) return say("nudeBottom");
             if (!bas) return torse ? say("topless") : say("inBra");
             if (!haut) return say("topAndUnder");
@@ -2157,14 +2469,14 @@
         }
 
         const TENUE_CONDS = {
-            "avec haut": p => !isOff(p, "haut"),
-            "sans haut": p => isOff(p, "haut"),
-            "torse nu": p => isOff(p, "haut") && (sexKey(p) !== "f" || isOff(p, "sg")),
-            "sans bas": p => isOff(p, "bas"),
-            "sans pantalon": p => isOff(p, "bas"),
-            "avec bas": p => !isOff(p, "bas"),
-            "avec pantalon": p => !isOff(p, "bas"),
-            "en sous-vetements": p => isOff(p, "bas") && !isOff(p, "dessous"),
+            "avec haut": p => hasTop(p),
+            "sans haut": p => !hasTop(p),
+            "torse nu": p => isTopless(p),
+            "sans bas": p => !hasBottom(p),
+            "sans pantalon": p => !hasBottom(p),
+            "avec bas": p => hasBottom(p),
+            "avec pantalon": p => hasBottom(p),
+            "en sous-vetements": p => !hasBottom(p) && isOn(p, "dessous"),
             "nu": p => isNude(p),
             "habille": p => !isNude(p)
         };
@@ -2189,7 +2501,7 @@
 
         // Calcule le texte final et les vêtements retirés (sans rien modifier). null si impossible.
         function resolveTenue(ch, performer, partner) {
-            const pending = new Map(); // joueur → clés retirées par ce gage
+            const pending = new Map(); // joueur → vêtements retirés par ce gage
             const raw = new Set();     // joueurs qui retirent leur dessous en gardant le reste ({ton dessous caché})
             const subs = {};           // repère → vêtements choisis, dans l'ordre d'apparition
             let ok = true;
@@ -2198,18 +2510,17 @@
                 const p = mine ? performer : partner;
                 if (!p) { ok = false; return all; }
                 const already = pending.get(p) || [];
-                const left = remainingItems(p, already);
                 const w = normalizeKey(what);
                 let keys = [];
-                if (/^tous/i.test(poss)) keys = left;
-                else if (/^(2|deux)\b/.test(w)) keys = left.slice(0, 2);
-                else if (w.startsWith("vetement")) keys = left.slice(0, 1);
-                else {
-                    const k = w.startsWith("haut") ? "haut" : /^(dessous|culotte|boxer|slip)/.test(w) ? "dessous"
-                        : /^(bas|pantalon|jupe)/.test(w) ? "bas" : /^soutien/.test(w) ? "sg" : null;
-                    const hidden = k === "dessous" && /cache/.test(w);
-                    const need = hidden ? null : TENUE_NEEDS[k];
-                    if (k && left.includes(k) && (!need || isOff(p, need) || already.includes(need))) keys = [k];
+                if (/^tous/i.test(poss)) keys = nextItems(p, already, Infinity);
+                else if (/^(2|deux)\b/.test(w)) { keys = genericItems(p, already, 2); if (keys.length < 2) keys = []; }
+                else if (w.startsWith("vetement")) keys = genericItems(p, already, 1);
+                else if (w.startsWith("haut")) keys = nextItems(p, already, 1, isTop);
+                else if (/^(bas|pantalon|jupe)/.test(w)) keys = nextItems(p, already, 1, isBottom);
+                else if (/^soutien/.test(w)) keys = canRemove(p, "sg", already) ? ["sg"] : [];
+                else if (/^(dessous|culotte|boxer|slip)/.test(w)) {
+                    const hidden = /cache/.test(w);
+                    if (hidden ? isOn(p, "dessous", already) && hasBottom(p) : canRemove(p, "dessous", already)) keys = ["dessous"];
                     if (hidden && keys.length) raw.add(p);
                 }
                 if (!keys.length) { ok = false; return all; }
@@ -2224,11 +2535,11 @@
 
         function tokenKey(token) { return normalizeKey(token).replace(/\s+/g, " "); }
 
-        // Mots des vêtements dans la langue choisie (« ton haut », « her top », « zijn broek »…)
+        // Mots des vêtements dans la langue choisie (« ton pull », « her skirt », « zijn broek »…)
         function tenueWords(s) {
             const T = tenuePack(), fr = LANG_PACKS.fr.tenue, sx = sexKey(s.player), who = s.mine ? 0 : 1;
             if (s.all && s.keys.length >= 3) return (T.all || fr.all)[sx][who];
-            const words = s.keys.map(k => ((T.items[k] && T.items[k][sx]) || fr.items[k][sx])[who]);
+            const words = s.keys.map(k => garmentPhrase(k, sx, s.mine));
             return words.length > 1 ? words.slice(0, -1).join(T.sep || ", ") + T.and + words[words.length - 1] : words[0];
         }
 
@@ -2255,16 +2566,36 @@
             return resolveTenue(ch, performer, partner) !== null;
         }
 
-        // Retirer un vêtement retire aussi ce qu'il faut avant (culotte → pantalon) ; le remettre remet ce qui va dessus.
+        // Retirer un vêtement retire aussi ce qui est par-dessus (boxer → pantalon) ; le remettre remet ce qui va dessous.
         function setItemOff(p, k, off, keepOthers = false) {
+            if (!GARMENTS[k]) return;
             const list = offList(p);
             if (off) {
-                if (TENUE_NEEDS[k] && !keepOthers) setItemOff(p, TENUE_NEEDS[k], true);
+                if (!keepOthers) blockersOf(p, k).forEach(j => setItemOff(p, j, true));
                 if (!list.includes(k)) list.push(k);
             } else {
+                if (!list.includes(k)) return;
                 p.off = list.filter(x => x !== k);
-                Object.entries(TENUE_NEEDS).forEach(([dep, need]) => { if (need === k) setItemOff(p, dep, false); });
+                const ch = GARMENTS[k].chains;
+                wornItems(p).filter(j => isOff(p, j) && Object.entries(GARMENTS[j].chains).some(([c, layer]) => ch[c] !== undefined && layer > ch[c]))
+                    .forEach(j => setItemOff(p, j, false));
             }
+        }
+
+        // Sauvegardes d'avant la garde-robe : off = ["haut", "bas", "sg", "dessous"] → vêtements réels
+        function migrateTenue(p) {
+            if (Array.isArray(p.wear)) {
+                p.wear = GARMENT_LIST.filter(k => p.wear.includes(k));
+                p.off = (Array.isArray(p.off) ? p.off : []).filter(k => p.wear.includes(k));
+                return p;
+            }
+            const old = Array.isArray(p.off) ? p.off : [];
+            p.wear = defaultWear(sexKey(p));
+            p.off = [];
+            if (old.includes("haut")) p.wear.filter(isTop).forEach(k => p.off.push(k));
+            if (old.includes("bas")) p.wear.filter(k => isBottom(k) || GARMENTS[k].chains.pieds !== undefined).forEach(k => p.off.push(k));
+            ["sg", "dessous"].forEach(k => { if (old.includes(k) && p.wear.includes(k)) p.off.push(k); });
+            return p;
         }
 
         // Transforme les lignes [Type, Titre, Description, Minuteur, Pour qui, Tenue requise, ID, Traductions]
@@ -3815,14 +4146,18 @@
                 head.append(nm, st);
                 const chips = document.createElement("div");
                 chips.className = "tenue-chips";
-                tenueOrder(p).forEach(k => {
+                wornItems(p).forEach(k => {
                     const b = document.createElement("button");
                     b.className = "tenue-chip" + (isOff(p, k) ? " off" : "");
-                    b.textContent = itemShort(p, k);
+                    b.textContent = `${GARMENTS[k].icon} ${garmentLabel(k, sexKey(p))}`;
                     b.onclick = () => { setItemOff(p, k, !isOff(p, k)); pendingTenue = null; renderTenueNote(); saveStateToLocal(); renderTenuesModal(); };
                     chips.appendChild(b);
                 });
-                card.append(head, chips);
+                const edit = document.createElement("button");
+                edit.className = "tenue-edit";
+                edit.textContent = t("tenues.edit");
+                edit.onclick = () => { closeModal("modal-tenues"); openWardrobe([state.players.indexOf(p)], "edit"); };
+                card.append(head, chips, edit);
                 wrap.appendChild(card);
             });
         }
@@ -3965,7 +4300,7 @@
 
             const countChanged = d.count !== state.players.length;
             document.getElementById("setup-warning").classList.toggle("hidden", !(countChanged && gameInProgress() && !d.firstLaunch));
-            document.getElementById("btn-setup-save").textContent = (d.firstLaunch || (countChanged && gameInProgress())) ? t("setup.start") : t("setup.save");
+            document.getElementById("btn-setup-save").textContent = (d.firstLaunch || (countChanged && gameInProgress())) ? t("setup.next") : t("setup.save");
         }
 
         function saveSetup(forceNewGame) {
@@ -3978,19 +4313,133 @@
                 sex: p.sex,
                 avatar: p.avatar,
                 pos: state.players[i] && !countChanged && !forceNewGame ? state.players[i].pos : 1,
-                off: state.players[i] && !countChanged && !forceNewGame ? offList(state.players[i]).slice() : []
+                off: state.players[i] && !countChanged && !forceNewGame ? offList(state.players[i]).slice() : [],
+                // Garde-robe : on reprend celle de la place si le sexe n'a pas changé, sinon une tenue type
+                wear: state.players[i] && state.players[i].sex === p.sex ? wearList(state.players[i]).slice() : defaultWear(p.sex)
             }));
+            newPlayers.forEach(migrateTenue);
             state.players = newPlayers;
             if (state.currentPlayerIdx >= state.players.length) state.currentPlayerIdx = 0;
             closeModal("modal-setup");
             if (forceNewGame || countChanged || d.firstLaunch) {
                 resetGame();
+                // Écran suivant : chacun coche ce qu'il porte vraiment
+                openWardrobe(state.players.map((p, i) => i), "start");
             } else {
                 updateUIPlayers();
                 renderTokens();
                 saveStateToLocal();
                 setStatusText(turnText(state.players[state.currentPlayerIdx]));
             }
+        }
+
+        // --- 11bis. CE QUE JE PORTE : chaque joueur coche ses vrais vêtements ---
+        // mode "start" : après l'écran des joueurs, un joueur après l'autre, puis la partie commence.
+        // mode "edit"  : depuis Menu › Tenues, pour un seul joueur, en cours de partie.
+        let wearFlow = null; // { idx: [indices des joueurs], step, mode, draft: { i: [vêtements] } }
+
+        function openWardrobe(indices, mode = "start") {
+            const draft = {};
+            indices.forEach(i => { draft[i] = wearList(state.players[i]).slice(); });
+            wearFlow = { idx: indices, step: 0, mode, draft };
+            renderWardrobe();
+            const el = document.getElementById("modal-wear");
+            el.classList.remove("hidden");
+            el.classList.add("flex");
+        }
+
+        function renderWardrobe() {
+            if (!wearFlow) return;
+            const i = wearFlow.idx[wearFlow.step];
+            const p = state.players[i];
+            if (!p) return;
+            const sx = sexKey(p);
+            const draft = wearFlow.draft[i];
+            document.getElementById("wear-box").style.borderColor = PLAYER_COLORS[i].aura;
+            const head = document.getElementById("wear-player");
+            head.innerHTML = "";
+            const av = document.createElement("span");
+            av.className = "text-2xl";
+            av.textContent = p.avatar;
+            const nm = document.createElement("span");
+            nm.textContent = p.name;
+            head.append(av, nm);
+            const step = document.getElementById("wear-step");
+            step.textContent = `${wearFlow.step + 1} / ${wearFlow.idx.length}`;
+            step.style.visibility = wearFlow.idx.length > 1 ? "visible" : "hidden";
+            document.getElementById("wear-intro").textContent = t("wear.intro", { name: p.name });
+
+            const grid = document.getElementById("wear-grid");
+            grid.innerHTML = "";
+            GARMENT_LIST.forEach(k => {
+                const on = draft.includes(k);
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "wear-chip" + (on ? " on" : "");
+                b.setAttribute("aria-pressed", on ? "true" : "false");
+                const ic = document.createElement("span");
+                ic.className = "wear-ico";
+                ic.textContent = GARMENTS[k].icon;
+                const lb = document.createElement("span");
+                lb.textContent = garmentLabel(k, sx);
+                const ck = document.createElement("span");
+                ck.className = "wear-check";
+                ck.textContent = "✓";
+                b.append(ic, lb, ck);
+                b.onclick = () => {
+                    const list = wearFlow.draft[i];
+                    wearFlow.draft[i] = list.includes(k) ? list.filter(x => x !== k) : list.concat(k);
+                    renderWardrobe();
+                };
+                grid.appendChild(b);
+            });
+            const n = draft.length;
+            document.getElementById("wear-count").textContent = n ? t("wear.count", { n }) : t("wear.none");
+            const last = wearFlow.step === wearFlow.idx.length - 1;
+            document.getElementById("btn-wear-next").textContent = wearFlow.mode === "edit" ? t("wear.save") : last ? t("setup.start") : t("wear.next");
+            document.getElementById("btn-wear-back").textContent = t("wear.back");
+        }
+
+        function applyWardrobe() {
+            Object.entries(wearFlow.draft).forEach(([i, list]) => {
+                const p = state.players[i];
+                if (!p) return;
+                p.wear = GARMENT_LIST.filter(k => list.includes(k));
+                p.off = offList(p).filter(k => p.wear.includes(k));
+            });
+            pendingTenue = null;
+            renderTenueNote();
+            saveStateToLocal();
+        }
+
+        function wearNext() {
+            if (!wearFlow) return;
+            if (wearFlow.mode !== "edit" && wearFlow.step < wearFlow.idx.length - 1) {
+                wearFlow.step++;
+                renderWardrobe();
+                return;
+            }
+            applyWardrobe();
+            const mode = wearFlow.mode;
+            wearFlow = null;
+            closeModal("modal-wear");
+            if (mode === "edit") openModal("modal-tenues");
+        }
+
+        function wearBack() {
+            if (!wearFlow) return;
+            if (wearFlow.mode === "edit") {
+                wearFlow = null;
+                closeModal("modal-wear");
+                openModal("modal-tenues");
+                return;
+            }
+            if (wearFlow.step > 0) { wearFlow.step--; renderWardrobe(); return; }
+            // Retour à l'écran des joueurs (on garde ce qui a déjà été coché)
+            applyWardrobe();
+            wearFlow = null;
+            closeModal("modal-wear");
+            openNewGameSetup();
         }
 
         function showVictoryModal(winner) {
@@ -4116,6 +4565,7 @@
             updateGlobalViewButton();
             if (isModalOpen("modal-setup")) { readSetupInputs(); localizeDefaultNames(setupDraft.players); renderSetup(); }
             if (isModalOpen("modal-lang")) renderLanguagePicker();
+            if (isModalOpen("modal-wear")) renderWardrobe();
             if (!state.isMoving) setStatusText(turnText(state.players[state.currentPlayerIdx]));
         }
 
