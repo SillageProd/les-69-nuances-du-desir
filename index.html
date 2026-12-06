@@ -467,7 +467,6 @@
                         <span id="challenge-badge-ipad" class="text-[11px] uppercase tracking-wider font-bold px-3 py-1 rounded-full bg-[#b81d43]/50 text-[#f3d5b5] border border-[#f3d5b5]/30">
                             Case 1 • Prélude
                         </span>
-                        <span id="challenge-icon-ipad" class="text-2xl">🥂</span>
                     </div>
                     <h2 id="challenge-title-ipad" class="font-serif-luxury text-2xl font-bold text-[#f3d5b5] mb-1">
                         Le Premier Frisson
@@ -543,7 +542,6 @@
             <span id="challenge-badge-mobile" class="text-[11px] uppercase tracking-wider font-bold px-3 py-1 rounded-full bg-[#b81d43]/60 text-[#f3d5b5] border border-[#f3d5b5]/35">
                 Case 1 • Prélude
             </span>
-            <span id="challenge-icon-mobile" class="text-2xl">🥂</span>
         </div>
 
         <h2 id="challenge-title-mobile" class="font-serif-luxury text-3xl font-bold text-[#f3d5b5] mb-1">
@@ -3966,11 +3964,9 @@
             const desc = formatArrowText(fillTenueTokens(txt.desc, resolved.subs), category, txt.lang);
             ["mobile", "ipad"].forEach(view => {
                 const badgeEl = document.getElementById(`challenge-badge-${view}`);
-                const iconEl = document.getElementById(`challenge-icon-${view}`);
                 const titleEl = document.getElementById(`challenge-title-${view}`);
                 const descEl = document.getElementById(`challenge-desc-${view}`);
                 if (badgeEl) badgeEl.textContent = `${badgeLabel} • ${performer.name}`;
-                if (iconEl) iconEl.textContent = icon;
                 if (titleEl) titleEl.textContent = txt.title;
                 if (descEl) descEl.textContent = desc;
             });
