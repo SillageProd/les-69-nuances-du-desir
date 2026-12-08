@@ -856,7 +856,7 @@
                 "card.other": "Autre gage ↻", "card.done": "Gage accompli • Continuer", "dock.gage": "Gage",
                 "card.fallbackTitle": "Gage",
                 "welcome.badge": "Bienvenue", "welcome.title": "Avant de commencer",
-                "welcome.text": "Ce jeu se vit dans le respect et la bienveillance. Tenez compte des désirs et des envies de chacun, mais aussi de ses limites : chacun peut dire non ou passer un gage à tout moment, sans avoir à se justifier. Bon jeu et bon plaisir !",
+                "welcome.text": "Ce jeu se vit dans le respect et la bienveillance. Il se veut avant tout un partage sensuel entre les joueurs.\n\nTenez compte des désirs et des envies de chacun, mais aussi de ses limites : chacun peut dire non ou passer un gage à tout moment, sans avoir à se justifier.\n(Le bouton « Autre gage ↻ » permet d'en changer.)\n\nPrêts ? Alors baissez la lumière, allumez des bougies, détendez-vous et lancez le dé…\n\nBon jeu et bon plaisir !",
                 "welcome.go": "C'est parti !",
                 "timer.start": "Démarrer", "timer.resume": "Reprendre", "timer.pause": "Pause", "timer.done": "Terminé ✨",
                 "tenue.noted": "👕 Noté — ", "tenue.toNote": "👕 À noter si c'est fait — ",
@@ -949,7 +949,7 @@
                 "card.other": "Andere opdracht ↻", "card.done": "Gedaan • Verder", "dock.gage": "Opdracht",
                 "card.fallbackTitle": "Opdracht",
                 "welcome.badge": "Welkom", "welcome.title": "Voor je begint",
-                "welcome.text": "Dit spel speel je met respect en zorg voor elkaar. Houd rekening met ieders verlangens en zin, maar ook met ieders grenzen: iedereen mag op elk moment nee zeggen of een opdracht overslaan, zonder uitleg. Veel speelplezier en veel genot!",
+                "welcome.text": "Dit spel speel je met respect en zorg voor elkaar. Het is vooral bedoeld als een zinnelijk moment dat de spelers samen delen.\n\nHoud rekening met ieders verlangens en zin, maar ook met ieders grenzen: iedereen mag op elk moment nee zeggen of een opdracht overslaan, zonder uitleg.\n(Met de knop „Andere opdracht ↻” kies je een andere.)\n\nKlaar? Dim dan het licht, steek kaarsen aan, ontspan je en gooi de dobbelsteen…\n\nVeel speelplezier en veel genot!",
                 "welcome.go": "Daar gaan we!",
                 "timer.start": "Start", "timer.resume": "Hervatten", "timer.pause": "Pauze", "timer.done": "Klaar ✨",
                 "tenue.noted": "👕 Genoteerd — ", "tenue.toNote": "👕 Noteer als het gedaan is — ",
@@ -3165,7 +3165,7 @@
         // Les cases 1 à 68 sont des tuiles contiguës le long de ce ruban, la case 69 est le cœur central.
         const SVG_NS = "http://www.w3.org/2000/svg";
         // VERSION DE L'APP : à augmenter à chaque développement (affichée en bas de l'accueil et du Menu)
-        const APP_VERSION = "1.27";
+        const APP_VERSION = "1.28";
         const APP_VERSION_DATE = "08/12/2026";
         function showAppVersion() {
             document.querySelectorAll(".app-version").forEach(el => { el.textContent = `v${APP_VERSION} · ${APP_VERSION_DATE}`; });
@@ -4338,6 +4338,8 @@
                 set("challenge-title", t("welcome.title"));
                 set("challenge-pair", "");
                 set("challenge-desc", t("welcome.text"));
+                const d = document.getElementById(`challenge-desc-${view}`);
+                if (d) { d.style.whiteSpace = "pre-line"; d.style.fontSize = "1.0625rem"; d.style.lineHeight = "1.6"; }
                 const box = document.getElementById(`timer-box-${view}`);
                 if (box) box.classList.add("hidden");
                 const rr = document.getElementById(`btn-reroll-${view}`);
@@ -4354,6 +4356,8 @@
             ["mobile", "ipad"].forEach(view => {
                 const rr = document.getElementById(`btn-reroll-${view}`);
                 if (rr) rr.classList.remove("hidden");
+                const d = document.getElementById(`challenge-desc-${view}`);
+                if (d) { d.style.whiteSpace = ""; d.style.fontSize = ""; d.style.lineHeight = ""; }
             });
             const doneLbl = document.getElementById("btn-card-done-label");
             if (doneLbl) doneLbl.textContent = t("card.done");
