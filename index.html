@@ -217,6 +217,11 @@
         #dice-roll-overlay .dice-scene { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6)); }
         #dice-roll-overlay .dice-cube { transition: none; }
         #dice-roll-overlay.done .dice-scene { filter: drop-shadow(0 0 10px rgba(243, 213, 181, 0.95)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6)); }
+        #dice-roll-text {
+            margin-top: 0.5rem; min-height: 2.4rem;
+            font-size: 1.6rem; font-weight: 800; color: #f3d5b5; text-align: center; padding: 0 1rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+        }
 
         /* Animations SVG Plateau */
         @keyframes pulseGlow {
@@ -851,7 +856,7 @@
                 "card.other": "Autre gage ↻", "card.done": "Gage accompli • Continuer", "dock.gage": "Gage",
                 "card.fallbackTitle": "Gage",
                 "welcome.badge": "Bienvenue", "welcome.title": "Avant de commencer",
-                "welcome.text": "Ce jeu se vit dans le respect et la bienveillance : il se veut avant tout un partage sensuel entre les joueurs. Tenez compte des désirs et des envies de chacun, mais aussi de ses limites : chacun peut dire non ou passer un gage à tout moment, sans avoir à se justifier (le bouton « Autre gage ↻ » permet d'en changer).\n\nPrêts ? Alors baissez la lumière, allumez des bougies, détendez-vous et lancez le dé…\n\nBon jeu et bon plaisir !",
+                "welcome.text": "Ce jeu se vit dans le respect et la bienveillance. Il se veut avant tout un partage sensuel entre les joueurs.\n\nTenez compte des désirs et des envies de chacun, mais aussi de ses limites : chacun peut dire non ou passer un gage à tout moment, sans avoir à se justifier.\n(Le bouton « Autre gage ↻ » permet d'en changer.)\n\nPrêts ? Alors baissez la lumière, allumez des bougies, détendez-vous et lancez le dé…\n\nBon jeu et bon plaisir !",
                 "welcome.go": "C'est parti !",
                 "timer.start": "Démarrer", "timer.resume": "Reprendre", "timer.pause": "Pause", "timer.done": "Terminé ✨",
                 "tenue.noted": "👕 Noté — ", "tenue.toNote": "👕 À noter si c'est fait — ",
@@ -944,7 +949,7 @@
                 "card.other": "Andere opdracht ↻", "card.done": "Gedaan • Verder", "dock.gage": "Opdracht",
                 "card.fallbackTitle": "Opdracht",
                 "welcome.badge": "Welkom", "welcome.title": "Voor je begint",
-                "welcome.text": "Dit spel speel je met respect en zorg voor elkaar: het is vooral bedoeld als een zinnelijk moment dat de spelers samen delen. Houd rekening met ieders verlangens en zin, maar ook met ieders grenzen: iedereen mag op elk moment nee zeggen of een opdracht overslaan, zonder uitleg (met de knop „Andere opdracht ↻” kies je een andere).\n\nKlaar? Dim dan het licht, steek kaarsen aan, ontspan je en gooi de dobbelsteen…\n\nVeel speelplezier en veel genot!",
+                "welcome.text": "Dit spel speel je met respect en zorg voor elkaar. Het is vooral bedoeld als een zinnelijk moment dat de spelers samen delen.\n\nHoud rekening met ieders verlangens en zin, maar ook met ieders grenzen: iedereen mag op elk moment nee zeggen of een opdracht overslaan, zonder uitleg.\n(Met de knop „Andere opdracht ↻” kies je een andere.)\n\nKlaar? Dim dan het licht, steek kaarsen aan, ontspan je en gooi de dobbelsteen…\n\nVeel speelplezier en veel genot!",
                 "welcome.go": "Daar gaan we!",
                 "timer.start": "Start", "timer.resume": "Hervatten", "timer.pause": "Pauze", "timer.done": "Klaar ✨",
                 "tenue.noted": "👕 Genoteerd — ", "tenue.toNote": "👕 Noteer als het gedaan is — ",
@@ -4004,7 +4009,7 @@
                 || document.getElementById("dice-cube-ipad")?.innerHTML || "";
             ov = document.createElement("div");
             ov.id = "dice-roll-overlay";
-            ov.innerHTML = `<div class="dice-big-wrap"><div class="dice-scene"><div id="dice-cube-big" class="dice-cube">${facesHtml}</div></div></div>`;
+            ov.innerHTML = `<div class="dice-big-wrap"><div class="dice-scene"><div id="dice-cube-big" class="dice-cube">${facesHtml}</div></div></div><div id="dice-roll-text"></div>`;
             document.body.appendChild(ov);
             return ov;
         }
@@ -4024,6 +4029,8 @@
             // Grand dé au centre
             const ov = getDiceOverlay();
             const big = document.getElementById("dice-cube-big");
+            const txt = document.getElementById("dice-roll-text");
+            txt.textContent = t("status.rolling", { name: player.name });
             ov.classList.remove("done");
             const prev = big.style.transform || "rotateX(0deg) rotateY(0deg) rotateX(0deg) rotateY(0deg)";
             big.style.transform = finalStr;
@@ -4332,7 +4339,7 @@
                 set("challenge-pair", "");
                 set("challenge-desc", t("welcome.text"));
                 const d = document.getElementById(`challenge-desc-${view}`);
-                if (d) d.style.whiteSpace = "pre-line";
+                if (d) { d.style.whiteSpace = "pre-line"; d.style.fontSize = "1.0625rem"; d.style.lineHeight = "1.6"; }
                 const box = document.getElementById(`timer-box-${view}`);
                 if (box) box.classList.add("hidden");
                 const rr = document.getElementById(`btn-reroll-${view}`);
@@ -4350,7 +4357,7 @@
                 const rr = document.getElementById(`btn-reroll-${view}`);
                 if (rr) rr.classList.remove("hidden");
                 const d = document.getElementById(`challenge-desc-${view}`);
-                if (d) d.style.whiteSpace = "";
+                if (d) { d.style.whiteSpace = ""; d.style.fontSize = ""; d.style.lineHeight = ""; }
             });
             const doneLbl = document.getElementById("btn-card-done-label");
             if (doneLbl) doneLbl.textContent = t("card.done");
