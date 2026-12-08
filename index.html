@@ -1888,11 +1888,11 @@
             { name: "Joueur 4", sex: "h", avatar: "👑" }
         ];
         const PLAYER_COLORS = [
-            // Couleurs vives et bien différentes entre elles et du plateau bordeaux (rose, bleu, vert, jaune)
-            { base: "#ff3d9a", aura: "rgba(255, 61, 154, 0.9)" },
-            { base: "#2f80ff", aura: "rgba(47, 128, 255, 0.9)" },
-            { base: "#1fd16b", aura: "rgba(31, 209, 107, 0.9)" },
-            { base: "#ffc414", aura: "rgba(255, 196, 20, 0.9)" }
+            // Couleurs pastel, bien différentes entre elles et lisibles sur fond sombre (rose, bleu, vert, jaune)
+            { base: "#ff9ccb", aura: "rgba(255, 156, 203, 0.9)" },
+            { base: "#8fbcff", aura: "rgba(143, 188, 255, 0.9)" },
+            { base: "#7fe3a8", aura: "rgba(127, 227, 168, 0.9)" },
+            { base: "#fff08a", aura: "rgba(255, 240, 138, 0.9)" }
         ];
 
         // --- PIONS 3D : 8 figurines en relief (socle + forme), teintées à la couleur du joueur ---
@@ -1936,6 +1936,9 @@
                 h += `<linearGradient id="ps${i}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c.dark}"/><stop offset="0.3" stop-color="${c.mid}"/><stop offset="0.55" stop-color="${c.dark}"/><stop offset="1" stop-color="${c.deep}"/></linearGradient>`;
             });
             h += `<linearGradient id="pgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4d6"/><stop offset="0.45" stop-color="#f3d5b5"/><stop offset="1" stop-color="#b9823e"/></linearGradient>`;
+            // Socle toujours en or, quel que soit le joueur
+            h += `<linearGradient id="pbtop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="0.4" stop-color="#f2c75c"/><stop offset="1" stop-color="#b8862a"/></linearGradient>`;
+            h += `<linearGradient id="pbside" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6b1c"/><stop offset="0.3" stop-color="#e9bd55"/><stop offset="0.55" stop-color="#a87824"/><stop offset="1" stop-color="#6b4810"/></linearGradient>`;
             h += "</defs>";
             svg.innerHTML = h;
             document.body.appendChild(svg);
@@ -1963,7 +1966,7 @@
             ensurePawnDefs();
             const c = pawnShades(idx), R = `url(#pr${idx})`, L = `url(#pl${idx})`;
             const gloss = (x, y, rx, ry, rot = -25) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity="0.55" transform="rotate(${rot} ${x} ${y})"/>`;
-            const stem = `<path d="M-2.6,4 L-2.6,-4 L2.6,-4 L2.6,4 Z" fill="${L}"/>`;
+            const stem = `<path d="M-2.6,4 L-2.6,-4 L2.6,-4 L2.6,4 Z" fill="url(#pbtop)"/>`;
             const rim = active ? "#ffffff" : "rgba(18,4,10,0.85)";
             let f = "";
             switch (avatar) {
@@ -2015,8 +2018,8 @@
                         `<ellipse cx="0" cy="-11.5" rx="5.6" ry="2" fill="${L}"/>` +
                         `<circle cx="0" cy="-18.2" r="6.9" fill="${R}"/>` + gloss(-2.6, -20.8, 2.6, 1.7) + gloss(-3.4, -3, 1.1, 3.2, 12);
             }
-            const base = `<path d="M-11,4 L-11,7.5 A11,4.4 0 0 0 11,7.5 L11,4 Z" fill="url(#ps${idx})"/>` +
-                `<ellipse cx="0" cy="4" rx="11" ry="4.4" fill="${L}" stroke="${rim}" stroke-width="${active ? 1.3 : 0.8}"/>`;
+            const base = `<path d="M-11,4 L-11,7.5 A11,4.4 0 0 0 11,7.5 L11,4 Z" fill="url(#pbside)"/>` +
+                `<ellipse cx="0" cy="4" rx="11" ry="4.4" fill="url(#pbtop)" stroke="${rim}" stroke-width="${active ? 1.3 : 0.8}"/>`;
             return base + f;
         }
         // Petite image du pion pour les boutons (écran de départ, barre des joueurs)
