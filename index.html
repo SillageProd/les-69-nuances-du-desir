@@ -3040,16 +3040,83 @@
 
         // --- 5. SYNTHÉTISEUR AUDIO WEB AUDIO API + RETOUR HAPTIQUE ---
         let audioCtx = null;
+        let silentAudioEl = null;
+
+        // Sur iPhone/iPad, les sons Web Audio sont coupés quand le bouton « silencieux »
+        // est activé (catégorie audio « ambient »). On demande la catégorie « playback »
+        // pour que le jeu sonne quand même (le bouton Son du Menu reste le seul interrupteur).
+        function preferPlaybackAudioSession() {
+            try {
+                if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+                    navigator.audioSession.type = "playback";
+                }
+            } catch (e) {}
+        }
+
+        // Anciennes versions d'iOS (sans audioSession) : jouer un court son muet via
+        // un élément <audio> fait passer la page en mode « lecture », comme une vidéo.
+        function makeSilentWavUrl() {
+            const n = 800, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+            const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+            w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt ");
+            v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+            v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+            w(36, "data"); v.setUint32(40, n, true);
+            for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+            return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+        }
+        function unlockSilentMode() {
+            if (navigator.audioSession) return;
+            try {
+                if (!silentAudioEl) {
+                    silentAudioEl = document.createElement("audio");
+                    silentAudioEl.setAttribute("playsinline", "");
+                    silentAudioEl.setAttribute("x-webkit-airplay", "deny");
+                    silentAudioEl.preload = "auto";
+                    silentAudioEl.loop = true;
+                    silentAudioEl.src = makeSilentWavUrl();
+                }
+                if (silentAudioEl.paused) {
+                    const p = silentAudioEl.play();
+                    if (p && p.catch) p.catch(() => {});
+                }
+            } catch (e) {}
+        }
 
         function ensureAudioContext() {
-            if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) audioCtx = new AudioContext();
+            if (!state.soundEnabled) return;
+            preferPlaybackAudioSession();
+            unlockSilentMode();
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            // Un contexte « fermé » ne rejouera plus jamais : on en recrée un neuf
+            if (audioCtx && audioCtx.state === "closed") audioCtx = null;
+            if (!audioCtx && AudioContext) {
+                try { audioCtx = new AudioContext(); } catch (e) { audioCtx = null; }
             }
-            if (audioCtx && audioCtx.state === "suspended") {
-                audioCtx.resume();
+            // iOS met le contexte en « suspended » ou « interrupted » après une mise en veille,
+            // un appel, Siri ou un changement d'app : on le relance à chaque geste
+            if (audioCtx && audioCtx.state !== "running") {
+                try {
+                    const p = audioCtx.resume();
+                    if (p && p.catch) p.catch(() => {});
+                } catch (e) {}
             }
         }
+
+        // Relancer le son dès que l'utilisateur touche l'écran (iOS exige un geste)
+        // et au retour dans l'app après une mise en veille ou un changement d'app.
+        ["pointerdown", "touchend", "click", "keydown"].forEach(evt =>
+            document.addEventListener(evt, () => { if (audioCtx || state.soundEnabled) ensureAudioContext(); }, { capture: true, passive: true })
+        );
+        function onAppVisibleAgain() {
+            if (document.visibilityState !== "visible" || !audioCtx) return;
+            if (audioCtx.state !== "running") {
+                try { const p = audioCtx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+            }
+        }
+        document.addEventListener("visibilitychange", onAppVisibleAgain);
+        window.addEventListener("pageshow", onAppVisibleAgain);
+        window.addEventListener("focus", onAppVisibleAgain);
 
         function playSoundEffect(type) {
             // Vibration légère si supportée
@@ -3063,7 +3130,7 @@
 
             if (!state.soundEnabled) return;
             ensureAudioContext();
-            if (!audioCtx) return;
+            if (!audioCtx || audioCtx.state === "closed") return;
 
             const now = audioCtx.currentTime;
             const osc = audioCtx.createOscillator();
@@ -3158,6 +3225,7 @@
             state.soundEnabled = !state.soundEnabled;
             document.getElementById("btn-sound").textContent = state.soundEnabled ? "🔊" : "🔇";
             if (state.soundEnabled) playSoundEffect("step");
+            else if (silentAudioEl) { try { silentAudioEl.pause(); } catch (e) {} }
             saveStateToLocal();
         }
 
@@ -3166,7 +3234,7 @@
         // Les cases 1 à 68 sont des tuiles contiguës le long de ce ruban, la case 69 est le cœur central.
         const SVG_NS = "http://www.w3.org/2000/svg";
         // VERSION DE L'APP : à augmenter à chaque développement (affichée en bas de l'accueil et du Menu)
-        const APP_VERSION = "1.31";
+        const APP_VERSION = "1.32";
         const APP_VERSION_DATE = "08/12/2026";
         function showAppVersion() {
             document.querySelectorAll(".app-version").forEach(el => { el.textContent = `v${APP_VERSION} · ${APP_VERSION_DATE}`; });
