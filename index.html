@@ -537,7 +537,7 @@
 
                 <div class="flex items-center justify-between pt-3 border-t border-white/10 text-xs text-rose-200/75">
                     <span id="challenge-player-tag-ipad">Pour : Elle 🌹</span>
-                    <button onclick="rerollChallengeOnly()" class="text-[#f3d5b5] underline" data-i18n="card.other">Autre gage ↻</button>
+                    <button id="btn-reroll-ipad" onclick="rerollChallengeOnly()" class="text-[#f3d5b5] underline" data-i18n="card.other">Autre gage ↻</button>
                 </div>
             </div>
         </aside>
@@ -612,11 +612,11 @@
         </div>
 
         <div class="flex items-center justify-between gap-3 pt-2">
-            <button onclick="rerollChallengeOnly()" class="shrink-0 whitespace-nowrap px-4 py-3 rounded-2xl bg-white/10 border border-[#f3d5b5]/30 text-xs font-semibold text-[#f3d5b5]">
+            <button id="btn-reroll-mobile" onclick="rerollChallengeOnly()" class="shrink-0 whitespace-nowrap px-4 py-3 rounded-2xl bg-white/10 border border-[#f3d5b5]/30 text-xs font-semibold text-[#f3d5b5]">
                 <span data-i18n="card.other">Autre gage ↻</span>
             </button>
             <button id="btn-card-done" onclick="closeChallengeSheet()" class="btn-rosegold btn-oneline flex-1 py-3 px-3 rounded-2xl text-sm">
-                <span data-i18n="card.done">Gage accompli • Continuer</span>
+                <span id="btn-card-done-label" data-i18n="card.done">Gage accompli • Continuer</span>
             </button>
         </div>
     </div>
@@ -850,6 +850,9 @@
                 "card.forWith": "Pour : {name} {avatar} • avec {partner}",
                 "card.other": "Autre gage ↻", "card.done": "Gage accompli • Continuer", "dock.gage": "Gage",
                 "card.fallbackTitle": "Gage",
+                "welcome.badge": "Bienvenue", "welcome.title": "Avant de commencer",
+                "welcome.text": "Ce jeu se vit dans le respect et la bienveillance. Tenez compte des désirs et des envies de chacun, mais aussi de ses limites : chacun peut dire non ou passer un gage à tout moment, sans avoir à se justifier. Bon jeu et bon plaisir !",
+                "welcome.go": "C'est parti !",
                 "timer.start": "Démarrer", "timer.resume": "Reprendre", "timer.pause": "Pause", "timer.done": "Terminé ✨",
                 "tenue.noted": "👕 Noté — ", "tenue.toNote": "👕 À noter si c'est fait — ",
                 "tenue.undo": "Annuler", "tenue.mark": "Noter ✓",
@@ -940,6 +943,9 @@
                 "card.forWith": "Voor: {name} {avatar} • met {partner}",
                 "card.other": "Andere opdracht ↻", "card.done": "Gedaan • Verder", "dock.gage": "Opdracht",
                 "card.fallbackTitle": "Opdracht",
+                "welcome.badge": "Welkom", "welcome.title": "Voor je begint",
+                "welcome.text": "Dit spel speel je met respect en zorg voor elkaar. Houd rekening met ieders verlangens en zin, maar ook met ieders grenzen: iedereen mag op elk moment nee zeggen of een opdracht overslaan, zonder uitleg. Veel speelplezier en veel genot!",
+                "welcome.go": "Daar gaan we!",
                 "timer.start": "Start", "timer.resume": "Hervatten", "timer.pause": "Pauze", "timer.done": "Klaar ✨",
                 "tenue.noted": "👕 Genoteerd — ", "tenue.toNote": "👕 Noteer als het gedaan is — ",
                 "tenue.undo": "Ongedaan", "tenue.mark": "Noteren ✓",
@@ -4303,8 +4309,47 @@
         }
 
         // Affiche (ou réaffiche, après un changement de langue) le gage courant sans en tirer un autre
+        // Carte d'accueil (début de partie) : aucun gage, un message de respect et de bienveillance
+        function showWelcomeCard() {
+            currentCard = null;
+            pendingTenue = null;
+            lastDisplayedCase = 1;
+            lastDisplayedCategory = "default";
+            lastWasLanding = false;
+            clearInterval(state.timerInterval);
+            state.timerInterval = null;
+            state.timerRemaining = 0;
+            renderTenueNote();
+            renderChallengeCard();
+        }
+
+        function renderWelcomeCard() {
+            document.getElementById("dock-challenge-icon").textContent = "🥂";
+            ["mobile", "ipad"].forEach(view => {
+                const set = (id, txt) => { const el = document.getElementById(`${id}-${view}`); if (el) el.textContent = txt; };
+                set("challenge-badge", t("welcome.badge"));
+                set("challenge-title", t("welcome.title"));
+                set("challenge-pair", "");
+                set("challenge-desc", t("welcome.text"));
+                const box = document.getElementById(`timer-box-${view}`);
+                if (box) box.classList.add("hidden");
+                const rr = document.getElementById(`btn-reroll-${view}`);
+                if (rr) rr.classList.add("hidden");
+            });
+            const pTagIpad = document.getElementById("challenge-player-tag-ipad");
+            if (pTagIpad) pTagIpad.textContent = "";
+            const done = document.getElementById("btn-card-done-label");
+            if (done) done.textContent = t("welcome.go");
+        }
+
         function renderChallengeCard() {
-            if (!currentCard) return;
+            if (!currentCard) { renderWelcomeCard(); return; }
+            ["mobile", "ipad"].forEach(view => {
+                const rr = document.getElementById(`btn-reroll-${view}`);
+                if (rr) rr.classList.remove("hidden");
+            });
+            const doneLbl = document.getElementById("btn-card-done-label");
+            if (doneLbl) doneLbl.textContent = t("card.done");
             const { caseNum, category, challenge, performer, partner, resolved } = currentCard;
             const special = SPECIAL_NODES[caseNum];
             const txt = challengeText(challenge);
@@ -4359,6 +4404,7 @@
         }
 
         function rerollChallengeOnly() {
+            if (!currentCard) return; // carte d'accueil : pas de gage à remplacer
             // Annule les vêtements notés par le gage remplacé ; le gage reste « sorti » s'il venait d'un vrai tour
             applyPendingTenue(false);
             const performer = state.players.find(p => p.id === lastPerformerId) || state.players[state.currentPlayerIdx];
@@ -4824,10 +4870,11 @@
             updateUIPlayers();
             renderTokens();
             resetCameraZoom(true);
-            displayChallengeForCase(1, "default", state.players[0]);
+            showWelcomeCard();
             saveStateToLocal();
             closeModal("modal-setup");
-            closeChallengeSheet();
+            // Sur iPhone, le message d'accueil s'ouvre dans le tiroir
+            if (window.innerWidth < 768) openChallengeSheet(); else closeChallengeSheet();
         }
 
         function spawnRosePetals() {
@@ -4931,6 +4978,7 @@
             spawnRosePetals();
             renderBoard();
             updateUIPlayers();
+            showWelcomeCard();
             setIntensity(state.intensity);
 
             document.getElementById("btn-sound").textContent = state.soundEnabled ? "🔊" : "🔇";
