@@ -542,7 +542,7 @@
 
                 <div class="flex items-center justify-between pt-3 border-t border-white/10 text-xs text-rose-200/75">
                     <span id="challenge-player-tag-ipad">Pour : Elle 🌹</span>
-                    <button onclick="rerollChallengeOnly()" class="text-[#f3d5b5] underline" data-i18n="card.other">Autre gage ↻</button>
+                    <button id="btn-reroll-ipad" onclick="rerollChallengeOnly()" class="text-[#f3d5b5] underline" data-i18n="card.other">Autre gage ↻</button>
                 </div>
             </div>
         </aside>
@@ -617,11 +617,11 @@
         </div>
 
         <div class="flex items-center justify-between gap-3 pt-2">
-            <button onclick="rerollChallengeOnly()" class="shrink-0 whitespace-nowrap px-4 py-3 rounded-2xl bg-white/10 border border-[#f3d5b5]/30 text-xs font-semibold text-[#f3d5b5]">
+            <button id="btn-reroll-mobile" onclick="rerollChallengeOnly()" class="shrink-0 whitespace-nowrap px-4 py-3 rounded-2xl bg-white/10 border border-[#f3d5b5]/30 text-xs font-semibold text-[#f3d5b5]">
                 <span data-i18n="card.other">Autre gage ↻</span>
             </button>
             <button id="btn-card-done" onclick="closeChallengeSheet()" class="btn-rosegold btn-oneline flex-1 py-3 px-3 rounded-2xl text-sm">
-                <span data-i18n="card.done">Gage accompli • Continuer</span>
+                <span id="btn-card-done-label" data-i18n="card.done">Gage accompli • Continuer</span>
             </button>
         </div>
     </div>
@@ -855,6 +855,9 @@
                 "card.forWith": "Pour : {name} {avatar} • avec {partner}",
                 "card.other": "Autre gage ↻", "card.done": "Gage accompli • Continuer", "dock.gage": "Gage",
                 "card.fallbackTitle": "Gage",
+                "welcome.badge": "Bienvenue", "welcome.title": "Avant de commencer",
+                "welcome.text": "Ce jeu se vit dans le respect et la bienveillance. Tenez compte des désirs et des envies de chacun, mais aussi de ses limites : chacun peut dire non ou passer un gage à tout moment, sans avoir à se justifier. Bon jeu et bon plaisir !",
+                "welcome.go": "C'est parti !",
                 "timer.start": "Démarrer", "timer.resume": "Reprendre", "timer.pause": "Pause", "timer.done": "Terminé ✨",
                 "tenue.noted": "👕 Noté — ", "tenue.toNote": "👕 À noter si c'est fait — ",
                 "tenue.undo": "Annuler", "tenue.mark": "Noter ✓",
@@ -945,6 +948,9 @@
                 "card.forWith": "Voor: {name} {avatar} • met {partner}",
                 "card.other": "Andere opdracht ↻", "card.done": "Gedaan • Verder", "dock.gage": "Opdracht",
                 "card.fallbackTitle": "Opdracht",
+                "welcome.badge": "Welkom", "welcome.title": "Voor je begint",
+                "welcome.text": "Dit spel speel je met respect en zorg voor elkaar. Houd rekening met ieders verlangens en zin, maar ook met ieders grenzen: iedereen mag op elk moment nee zeggen of een opdracht overslaan, zonder uitleg. Veel speelplezier en veel genot!",
+                "welcome.go": "Daar gaan we!",
                 "timer.start": "Start", "timer.resume": "Hervatten", "timer.pause": "Pauze", "timer.done": "Klaar ✨",
                 "tenue.noted": "👕 Genoteerd — ", "tenue.toNote": "👕 Noteer als het gedaan is — ",
                 "tenue.undo": "Ongedaan", "tenue.mark": "Noteren ✓",
@@ -2344,7 +2350,7 @@
                 ["default","Déboutonnage","Défais lentement deux boutons (ou une fermeture) de son vêtement, avec les dents si tu oses.",0,"Tous","Partenaire avec haut"],
                 ["default","Mains baladeuses","Pendant 30 secondes, tes mains peuvent aller partout... par-dessus les vêtements.",30,"Tous","Partenaire avec haut"],
                 ["default","Murmure osé","Chuchote-lui à l'oreille la chose la plus coquine que tu aimerais lui faire ce soir.",0,"Tous",""],
-                ["default","Le glaçon","Avec un glaçon (ou tes doigts froids), trace une ligne de sa nuque jusqu'au bas du dos.",20,"Tous",""],
+                ["default","Le glaçon","Avec un glaçon (ou tes doigts froids), trace une ligne de sa nuque jusqu'au bas du dos.",20,"Tous","Partenaire sans haut"],
                 ["default","À califourchon","Installe-toi à califourchon sur lui/elle et embrasse son cou.",30,"Tous",""],
                 ["default","Défilé","Fais un petit défilé sensuel devant lui/elle, en soulevant légèrement ton haut.",30,"Tous","Joueur avec haut"],
                 ["default","Statue","Ton/ta partenaire ne doit plus bouger. Embrasse-le/la partout au-dessus de la ceinture.",30,"Tous",""],
@@ -2358,17 +2364,17 @@
                 ["default","Mains liées","Tiens ses poignets au-dessus de sa tête et embrasse son cou.",25,"Tous",""],
                 ["default","Sous-vêtement mystère","Décris à ton/ta partenaire les sous-vêtements que tu portes. Il/elle peut vérifier.",0,"Tous",""],
                 ["default","La photo mentale","Retire {ton vêtement} et prends la pose la plus sensuelle possible pendant 10 secondes.",10,"Tous",""],
-                ["default","Bouche gourmande","Embrasse et mordille l'intérieur de son bras, du poignet jusqu'à l'aisselle.",20,"Tous",""],
+                ["default","Bouche gourmande","Embrasse et mordille l'intérieur de son bras, du poignet jusqu'à l'aisselle.",20,"Tous","Partenaire sans haut"],
                 ["default","Le gémissement","Fais-lui entendre, à l'oreille, le son que tu fais quand tu as vraiment envie de lui/elle.",0,"Tous",""],
                 ["default","Dos au mur","Plaque-le/la doucement contre un mur et embrasse-le/la avec fougue.",20,"Tous",""],
-                ["default","Le nombril","Embrasse son nombril et descends de deux centimètres.",15,"Tous",""],
+                ["default","Le nombril","Embrasse son nombril et descends de deux centimètres.",15,"Tous","Partenaire sans haut"],
                 ["default","Jambes croisées","Enroule tes jambes autour de sa taille pendant un long baiser.",20,"Tous",""],
                 ["default","Interdit de toucher","Tu dois l'exciter en le/la touchant uniquement avec ta bouche, sans les mains.",30,"Tous",""],
                 ["default","Échange de vêtement","Échangez une pièce de vêtement et gardez-la jusqu'à la fin de la partie.",0,"Tous",""],
                 ["plus","Montée du désir","Quelle fougue ! Tu gagnes le droit de guider les mains de ton/ta partenaire où tu veux.",20,"Tous",""],
                 ["plus","Accélération sensuelle","Tu bondis en avant ! Embrasse passionnément la zone la plus sensible de son cou.",0,"Tous",""],
                 ["plus","Privilège","Tu avances ! Ton/ta partenaire retire {son vêtement}.",0,"Tous",""],
-                ["plus","Le trône","Tu avances : installe-toi confortablement et reçois des baisers sur le ventre.",20,"Tous",""],
+                ["plus","Le trône","Tu avances : installe-toi confortablement et reçois des baisers sur le ventre.",20,"Tous","Joueur sans haut"],
                 ["plus","Joker coquin","Garde ce joker : tu pourras refuser un gage plus tard dans la partie.",0,"Tous",""],
                 ["plus","Aux commandes","Tu avances ! Pendant 30 secondes, ton/ta partenaire fait exactement ce que tu lui dis (sans dépasser le niveau Coquin, et rien qui le/la mette mal à l'aise).",30,"Tous",""],
                 ["minus","Caprice coquin","Tu recules ! Retire {ton vêtement} ou laisse ton/ta partenaire te l'enlever.",0,"Tous",""],
@@ -2377,10 +2383,10 @@
                 ["minus","À genoux","Pour te faire pardonner, mets-toi à genoux et embrasse ses cuisses.",20,"Tous",""],
                 ["minus","Sans les mains","Tu recules : jusqu'à ton prochain tour, tu ne peux plus utiliser tes mains.",0,"Tous",""],
                 ["minus","Le vêtement perdu","Ton/ta partenaire exige que tu retires {ton vêtement}.",0,"Tous",""],
-                ["feather","Frisson de plume","Du bout de ta langue ou de doigts très légers, effleure son torse ou sa poitrine.",30,"Tous",""],
-                ["feather","Plume sur les cuisses","Avec une plume ou le bout des doigts, effleure l'intérieur de ses cuisses.",30,"Tous",""],
+                ["feather","Frisson de plume","Du bout de ta langue ou de doigts très légers, effleure son torse ou sa poitrine.",30,"Tous","Partenaire sans haut"],
+                ["feather","Plume sur les cuisses","Avec une plume ou le bout des doigts, effleure l'intérieur de ses cuisses.",30,"Tous","Partenaire sans bas"],
                 ["feather","Le ventre","Effleure son ventre nu du nombril jusqu'à la poitrine.",25,"Tous","Partenaire sans haut"],
-                ["feather","Les reins","Effleure le creux de ses reins et la naissance des fesses.",25,"Tous",""],
+                ["feather","Les reins","Effleure le creux de ses reins et la naissance des fesses.",25,"Tous","Partenaire sans haut"],
                 ["feather","Plume aveugle","Yeux fermés, il/elle doit deviner quelle partie de son corps tu effleures.",30,"Tous",""],
                 ["feather","Chatouille interdite","Effleure les zones où il/elle est chatouilleux(se). S'il/elle rit, il/elle retire {son vêtement}.",20,"Tous","Facultatif"],
                 ["kiss","Baiser volé","Assieds-toi sur ses genoux (ou attire-le/la contre toi) pour un baiser torride.",25,"Tous",""],
@@ -2388,7 +2394,7 @@
                 ["kiss","Baiser au creux","Embrasse le creux de sa poitrine ou de son torse.",15,"Tous",""],
                 ["kiss","Baiser de feu","Un baiser fougueux, mains dans ses cheveux, corps collés.",30,"Tous",""],
                 ["kiss","Baiser à l'envers","Embrasse-le/la à l'envers, comme dans Spider-Man.",15,"Tous",""],
-                ["kiss","Les hanches","Embrasse ses hanches, juste au-dessus de la ceinture.",20,"Tous",""],
+                ["kiss","Les hanches","Embrasse ses hanches, juste au-dessus de la ceinture.",20,"Tous","Partenaire sans haut"],
                 ["massage","Massage des hanches","Masse lentement le bas de son dos, ses hanches et ses fesses.",45,"Tous",""],
                 ["massage","Massage à l'huile","Avec un peu d'huile ou de crème, masse son dos nu.",60,"Tous","Partenaire sans haut"],
                 ["massage","Les cuisses","Masse l'arrière de ses cuisses en remontant doucement.",45,"Tous",""],
@@ -2407,7 +2413,7 @@
                 ["default","Strip au ralenti","Retire {ton vêtement} le plus lentement possible, en dansant.",30,"Tous",""],
                 ["default","Main experte","Retire-lui {son vêtement} sans jamais quitter ses lèvres.",0,"Tous",""],
                 ["default","Petites morsures","Mordille doucement sa lèvre inférieure, puis son cou.",20,"Tous",""],
-                ["default","Le souffle descendant","Souffle de son cou jusqu'à son nombril, sans le/la toucher.",20,"Tous",""],
+                ["default","Le souffle descendant","Souffle de son cou jusqu'à son nombril, sans le/la toucher.",20,"Tous","Partenaire sans haut"],
                 ["default","Ventre gourmand","Couvre son ventre de baisers.",20,"Tous","Partenaire sans haut"],
                 ["default","Le dos offert","Embrasse son dos de la nuque jusqu'aux reins.",30,"Tous","Partenaire sans haut"],
                 ["default","Zones interdites","Caresse-le/la partout, sauf sur les zones intimes.",30,"Tous",""],
@@ -2448,26 +2454,26 @@
                 ["default","Bandeau","Bande-lui les yeux jusqu'à la fin de son prochain tour et caresse-le/la où tu veux.",30,"Tous",""],
                 ["default","Langue de feu","Trace avec ta langue un chemin de son cou jusqu'à son nombril.",25,"Tous","Partenaire torse nu"],
                 ["default","À sa merci","Allonge-toi : ton/ta partenaire t'embrasse où il/elle veut, tu n'as pas le droit de bouger.",40,"Tous",""],
-                ["default","Plaisir solo","Caresse-toi devant lui/elle, en le/la regardant dans les yeux.",30,"Tous",""],
+                ["default","Plaisir solo","Caresse-toi devant lui/elle, en le/la regardant dans les yeux.",30,"Tous","Joueur sans bas"],
                 ["default","Le glaçon brûlant","Fais glisser un glaçon sur son corps nu, puis réchauffe chaque zone avec ta bouche.",40,"Tous","Partenaire nu"],
                 ["default","Mains guidées","Il/elle guide ta main exactement là et comme il/elle aime être touché(e).",30,"Tous",""],
-                ["default","Intérieur des cuisses","Embrasse et mordille l'intérieur de ses cuisses, de plus en plus haut.",30,"Tous",""],
+                ["default","Intérieur des cuisses","Embrasse et mordille l'intérieur de ses cuisses, de plus en plus haut.",30,"Tous","Partenaire sans bas"],
                 ["default","Lap dance","Offre-lui une lap dance torride. Il/elle n'a pas le droit de te toucher.",45,"Tous",""],
                 ["default","Le sous-vêtement aux dents","Enlève {ton dessous caché} et remets les vêtements que tu portais, devant lui/elle.",0,"Tous",""],
                 ["default","Gémissements","Caresse-le/la jusqu'à lui arracher un gémissement.",30,"Tous",""],
                 ["default","Position surprise","Choisis une position et prenez-la, dans la tenue où vous êtes, pendant 20 secondes.",20,"Tous",""],
                 ["default","Contre le mur","Plaque-le/la contre un mur et fais-lui ressentir tout ton désir.",30,"Tous",""],
-                ["default","Caresse lente","Caresse son intimité le plus lentement possible.",40,"Tous",""],
+                ["default","Caresse lente","Caresse son intimité le plus lentement possible.",40,"Tous","Partenaire sans bas"],
                 ["default","Le confessionnal","Avoue-lui ton fantasme le plus secret, sans détour.",0,"Tous",""],
                 ["default","Huile chaude","Verse un peu d'huile sur son corps et étale-la avec ton corps.",45,"Tous","Les deux torse nu"],
                 ["default","Un seul doigt","Avec un seul doigt, fais-le/la frissonner où tu veux.",30,"Tous",""],
-                ["default","Le tease ultime","Approche-toi de son intimité avec la bouche et arrête-toi à la dernière seconde. Trois fois.",0,"Tous",""],
+                ["default","Le tease ultime","Approche-toi de son intimité avec la bouche et arrête-toi à la dernière seconde. Trois fois.",0,"Tous","Partenaire sans bas"],
                 ["default","Miroir","Fais-lui exactement les mêmes caresses qu'il/elle te fait.",30,"Tous",""],
-                ["default","Sans un bruit","Caresse-le/la intimement : il/elle ne doit faire aucun bruit. S'il/elle craque, il/elle te doit une caresse de ton choix.",30,"Tous",""],
+                ["default","Sans un bruit","Caresse-le/la intimement : il/elle ne doit faire aucun bruit. S'il/elle craque, il/elle te doit une caresse de ton choix.",30,"Tous","Partenaire sans bas"],
                 ["default","Le jouet","Si vous en avez un, sortez un jouet et utilisez-le l'un sur l'autre.",45,"Tous",""],
                 ["default","Récompense","Offre-lui la caresse dont il/elle rêve depuis le début de la partie.",45,"Tous",""],
                 ["plus","Vague de plaisir","Tu bondis en avant ! L'autre partenaire doit retirer {son vêtement} immédiatement.",0,"Tous",""],
-                ["plus","Impulsion torride","Avance avec ardeur et embrasse l'intérieur de ses cuisses en remontant lentement.",20,"Tous",""],
+                ["plus","Impulsion torride","Avance avec ardeur et embrasse l'intérieur de ses cuisses en remontant lentement.",20,"Tous","Partenaire sans bas"],
                 ["plus","Bon pour un plaisir","Tu avances ! Ton/ta partenaire te doit une caresse intime de ton choix.",30,"Tous",""],
                 ["plus","Le trône du désir","Tu avances ! Allonge-toi et laisse-toi faire.",45,"Tous",""],
                 ["plus","Esclave d'un tour","Tu avances : jusqu'à ton prochain tour, ton/ta partenaire obéit à tous tes désirs.",0,"Tous",""],
@@ -2475,7 +2481,7 @@
                 ["minus","Châtiment délicieux","Tu recules ! Reçois une fessée sensuelle suivie d'une caresse langoureuse.",0,"Tous",""],
                 ["minus","Mise à nu","Pour ce recul, retire {ton vêtement}.",0,"Tous",""],
                 ["minus","Attaché(e)","Tu recules : mains attachées (foulard, cravate) jusqu'à ton prochain tour.",0,"Tous",""],
-                ["minus","À son service","Pour ce recul, offre-lui une caresse intime de son choix.",30,"Tous",""],
+                ["minus","À son service","Pour ce recul, offre-lui une caresse intime de son choix.",30,"Tous","Partenaire sans bas"],
                 ["minus","Frustration","Tu recules : il/elle te caresse, mais tu n'as pas le droit de le/la toucher.",30,"Tous",""],
                 ["minus","Pénitence brûlante","Mets-toi à genoux et embrasse ce qu'il/elle te désigne.",20,"Tous",""],
                 ["feather","Caresse brûlante","Du bout des lèvres et de la langue, trace un chemin brûlant du nombril jusqu'à la bouche.",25,"Tous","Partenaire torse nu"],
@@ -2496,14 +2502,14 @@
                 ["massage","Massage des fesses","Masse ses fesses avec de l'huile, longuement.",45,"Tous","Partenaire nu"],
                 ["massage","Massage à la bouche","Masse son corps uniquement avec ta bouche et ta langue.",45,"Tous","Partenaire torse nu"],
                 ["massage","Massage final","Termine le massage là où il/elle le désire.",45,"Tous",""],
-                ["truth","Vérité ou défi torride","Vérité : quel est ton fantasme inavoué avec moi ? Défi : embrasse la zone intime de ton/ta partenaire.",20,"Tous",""],
+                ["truth","Vérité ou défi torride","Vérité : quel est ton fantasme inavoué avec moi ? Défi : embrasse la zone intime de ton/ta partenaire.",20,"Tous","Partenaire sans bas"],
                 ["truth","Vérité ou défi : extase","Vérité : qu'est-ce qui te fait jouir le plus vite ? Défi : montre-le-moi.",30,"Tous",""],
                 ["truth","Vérité ou défi : lieu","Vérité : où aimerais-tu qu'on fasse l'amour la prochaine fois ? Défi : prends la position que tu y imagines.",0,"Tous",""],
                 ["truth","Vérité ou défi : jouet","Vérité : quel jouet aimerais-tu essayer avec moi ? Défi : imite son effet avec tes mains.",30,"Tous",""],
                 ["truth","Vérité ou défi : audace","Vérité : quelle est la chose la plus osée que tu aimerais essayer ? Défi : décris-la en me caressant.",30,"Tous",""],
                 ["truth","Vérité ou défi : préféré","Vérité : quelle est ta position préférée avec moi ? Défi : prenons-la 20 secondes.",20,"Tous",""],
                 ["goose","L'oie en feu","Lancer doublé ! Tu fonces vers la case 69. Échangez un baiser brûlant pour célébrer.",0,"Tous",""],
-                ["goose","L'oie insatiable","Lancer doublé ! Ton/ta partenaire te caresse très intimement.",30,"Tous",""],
+                ["goose","L'oie insatiable","Lancer doublé ! Ton/ta partenaire te caresse très intimement.",30,"Tous","Joueur sans bas"],
                 ["goose","L'oie impudique","Lancer doublé ! Tu retires {tous tes vêtements}, ton/ta partenaire retire {tous ses vêtements}, et recommencez la partie si vous en êtes capables.",0,"Tous",""],
                 ["default","Le grand déballage","Retire-lui {ses 2 vêtements}, lentement, en embrassant chaque centimètre découvert.",30,"Tous",""],
                 ["default","Peau nue","Retire {ton vêtement} et colle ta peau contre la sienne.",20,"Tous",""],
@@ -2519,7 +2525,7 @@
                 ["default","Les tétons","Mordille et lèche ses tétons à tour de rôle.",25,"Tous","Partenaire torse nu"],
                 ["default","Peau contre peau","Allongez-vous nus l'un sur l'autre et ondulez lentement.",30,"Tous","Les deux nus"],
                 ["default","Montre-moi","Guide sa main sur ton intimité et montre-lui le rythme que tu aimes.",30,"Tous","Joueur sans bas"],
-                ["default","Face à face","Caressez-vous chacun soi-même face à face, sans vous toucher.",30,"Tous",""],
+                ["default","Face à face","Caressez-vous chacun soi-même face à face, sans vous toucher.",30,"Tous","Les deux sans bas"],
                 ["default","Au bord","Caresse-le/la intimement et arrête-toi juste avant qu'il/elle ne craque.",45,"Tous","Partenaire nu"],
                 ["default","Le 69","Prenez la position du 69 pendant 30 secondes.",30,"Tous","Les deux nus"],
                 ["default","Reins cambrés","Il/elle se met à quatre pattes : embrasse ses reins et ses fesses.",30,"Tous","Partenaire nu"],
@@ -4194,8 +4200,9 @@
         // Choisit un gage : d'abord ceux de la case jamais sortis et logiques côté tenue, puis les cases
         // normales, et seulement si tout est épuisé on accepte une répétition.
         // Gages réservés à la suite de la partie : ID → première case où ils peuvent sortir
-        // (demande de Robin, 08/12 : « Position surprise » ne doit plus tomber dès la case 1).
-        const GAGE_MIN_CASE = { T20: 30 };
+        // (demande de Robin, 08/12 : « Position surprise » ne doit plus tomber dès la case 1 ;
+        // idem pour les deux « prends la position » des Vérité ou défi torrides).
+        const GAGE_MIN_CASE = { T20: 30, T63: 30, T66: 30 };
         function gageAllowedAt(ch, caseNum) { return !caseNum || caseNum >= (GAGE_MIN_CASE[ch.id] || 0); }
 
         function pickChallenge(category, performer, partner, caseNum = 0) {
@@ -4309,8 +4316,47 @@
         }
 
         // Affiche (ou réaffiche, après un changement de langue) le gage courant sans en tirer un autre
+        // Carte d'accueil (début de partie) : aucun gage, un message de respect et de bienveillance
+        function showWelcomeCard() {
+            currentCard = null;
+            pendingTenue = null;
+            lastDisplayedCase = 1;
+            lastDisplayedCategory = "default";
+            lastWasLanding = false;
+            clearInterval(state.timerInterval);
+            state.timerInterval = null;
+            state.timerRemaining = 0;
+            renderTenueNote();
+            renderChallengeCard();
+        }
+
+        function renderWelcomeCard() {
+            document.getElementById("dock-challenge-icon").textContent = "🥂";
+            ["mobile", "ipad"].forEach(view => {
+                const set = (id, txt) => { const el = document.getElementById(`${id}-${view}`); if (el) el.textContent = txt; };
+                set("challenge-badge", t("welcome.badge"));
+                set("challenge-title", t("welcome.title"));
+                set("challenge-pair", "");
+                set("challenge-desc", t("welcome.text"));
+                const box = document.getElementById(`timer-box-${view}`);
+                if (box) box.classList.add("hidden");
+                const rr = document.getElementById(`btn-reroll-${view}`);
+                if (rr) rr.classList.add("hidden");
+            });
+            const pTagIpad = document.getElementById("challenge-player-tag-ipad");
+            if (pTagIpad) pTagIpad.textContent = "";
+            const done = document.getElementById("btn-card-done-label");
+            if (done) done.textContent = t("welcome.go");
+        }
+
         function renderChallengeCard() {
-            if (!currentCard) return;
+            if (!currentCard) { renderWelcomeCard(); return; }
+            ["mobile", "ipad"].forEach(view => {
+                const rr = document.getElementById(`btn-reroll-${view}`);
+                if (rr) rr.classList.remove("hidden");
+            });
+            const doneLbl = document.getElementById("btn-card-done-label");
+            if (doneLbl) doneLbl.textContent = t("card.done");
             const { caseNum, category, challenge, performer, partner, resolved } = currentCard;
             const special = SPECIAL_NODES[caseNum];
             const txt = challengeText(challenge);
@@ -4365,6 +4411,7 @@
         }
 
         function rerollChallengeOnly() {
+            if (!currentCard) return; // carte d'accueil : pas de gage à remplacer
             // Annule les vêtements notés par le gage remplacé ; le gage reste « sorti » s'il venait d'un vrai tour
             applyPendingTenue(false);
             const performer = state.players.find(p => p.id === lastPerformerId) || state.players[state.currentPlayerIdx];
@@ -4830,10 +4877,11 @@
             updateUIPlayers();
             renderTokens();
             resetCameraZoom(true);
-            displayChallengeForCase(1, "default", state.players[0]);
+            showWelcomeCard();
             saveStateToLocal();
             closeModal("modal-setup");
-            closeChallengeSheet();
+            // Sur iPhone, le message d'accueil s'ouvre dans le tiroir
+            if (window.innerWidth < 768) openChallengeSheet(); else closeChallengeSheet();
         }
 
         function spawnRosePetals() {
@@ -4937,6 +4985,7 @@
             spawnRosePetals();
             renderBoard();
             updateUIPlayers();
+            showWelcomeCard();
             setIntensity(state.intensity);
 
             document.getElementById("btn-sound").textContent = state.soundEnabled ? "🔊" : "🔇";
