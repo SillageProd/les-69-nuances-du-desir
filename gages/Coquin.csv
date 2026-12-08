@@ -8,7 +8,7 @@ C06,default,Case normale,💋,Baisers papillons,Dépose une traînée de petits 
 C07,default,Case normale,💋,Déboutonnage,"Défais lentement deux boutons (ou une fermeture) de son vêtement, avec les dents si tu oses.",0,Tous,OUI,Partenaire avec haut
 C08,default,Case normale,💋,Mains baladeuses,"Pendant 30 secondes, tes mains peuvent aller partout... par-dessus les vêtements.",30,Tous,OUI,Partenaire avec haut
 C09,default,Case normale,💋,Murmure osé,Chuchote-lui à l'oreille la chose la plus coquine que tu aimerais lui faire ce soir.,0,Tous,OUI,
-C10,default,Case normale,💋,Le glaçon,"Avec un glaçon (ou tes doigts froids), trace une ligne de sa nuque jusqu'au bas du dos.",20,Tous,OUI,
+C10,default,Case normale,💋,Le glaçon,"Avec un glaçon (ou tes doigts froids), trace une ligne de sa nuque jusqu'au bas du dos.",20,Tous,OUI,Partenaire sans haut
 C11,default,Case normale,💋,À califourchon,Installe-toi à califourchon sur lui/elle et embrasse son cou.,30,Tous,OUI,
 C12,default,Case normale,💋,Défilé,"Fais un petit défilé sensuel devant lui/elle, en soulevant légèrement ton haut.",30,Tous,OUI,Joueur avec haut
 C13,default,Case normale,💋,Statue,Ton/ta partenaire ne doit plus bouger. Embrasse-le/la partout au-dessus de la ceinture.,30,Tous,OUI,
@@ -22,17 +22,17 @@ C20,default,Case normale,💋,Langue taquine,"Effleure ses lèvres du bout de ta
 C21,default,Case normale,💋,Mains liées,Tiens ses poignets au-dessus de sa tête et embrasse son cou.,25,Tous,OUI,
 C22,default,Case normale,💋,Sous-vêtement mystère,Décris à ton/ta partenaire les sous-vêtements que tu portes. Il/elle peut vérifier.,0,Tous,OUI,
 C23,default,Case normale,💋,La photo mentale,Retire {ton vêtement} et prends la pose la plus sensuelle possible pendant 10 secondes.,10,Tous,OUI,
-C24,default,Case normale,💋,Bouche gourmande,"Embrasse et mordille l'intérieur de son bras, du poignet jusqu'à l'aisselle.",20,Tous,OUI,
+C24,default,Case normale,💋,Bouche gourmande,"Embrasse et mordille l'intérieur de son bras, du poignet jusqu'à l'aisselle.",20,Tous,OUI,Partenaire sans haut
 C25,default,Case normale,💋,Le gémissement,"Fais-lui entendre, à l'oreille, le son que tu fais quand tu as vraiment envie de lui/elle.",0,Tous,OUI,
 C26,default,Case normale,💋,Dos au mur,Plaque-le/la doucement contre un mur et embrasse-le/la avec fougue.,20,Tous,OUI,
-C27,default,Case normale,💋,Le nombril,Embrasse son nombril et descends de deux centimètres.,15,Tous,OUI,
+C27,default,Case normale,💋,Le nombril,Embrasse son nombril et descends de deux centimètres.,15,Tous,OUI,Partenaire sans haut
 C28,default,Case normale,💋,Jambes croisées,Enroule tes jambes autour de sa taille pendant un long baiser.,20,Tous,OUI,
 C29,default,Case normale,💋,Interdit de toucher,"Tu dois l'exciter en le/la touchant uniquement avec ta bouche, sans les mains.",30,Tous,OUI,
 C30,default,Case normale,💋,Échange de vêtement,Échangez une pièce de vêtement et gardez-la jusqu'à la fin de la partie.,0,Tous,OUI,
 C31,plus,Flèche avance,↗️,Montée du désir,Quelle fougue ! Tu gagnes le droit de guider les mains de ton/ta partenaire où tu veux.,20,Tous,OUI,
 C32,plus,Flèche avance,↗️,Accélération sensuelle,Tu bondis en avant ! Embrasse passionnément la zone la plus sensible de son cou.,0,Tous,OUI,
 C33,plus,Flèche avance,↗️,Privilège,Tu avances ! Ton/ta partenaire retire {son vêtement}.,0,Tous,OUI,
-C34,plus,Flèche avance,↗️,Le trône,Tu avances : installe-toi confortablement et reçois des baisers sur le ventre.,20,Tous,OUI,
+C34,plus,Flèche avance,↗️,Le trône,Tu avances : installe-toi confortablement et reçois des baisers sur le ventre.,20,Tous,OUI,Joueur sans haut
 C35,plus,Flèche avance,↗️,Joker coquin,Garde ce joker : tu pourras refuser un gage plus tard dans la partie.,0,Tous,OUI,
 C36,plus,Flèche avance,↗️,Aux commandes,"Tu avances ! Pendant 30 secondes, ton/ta partenaire fait exactement ce que tu lui dis (sans dépasser le niveau Coquin, et rien qui le/la mette mal à l'aise).",30,Tous,OUI,
 C37,minus,Flèche recul,↙️,Caprice coquin,Tu recules ! Retire {ton vêtement} ou laisse ton/ta partenaire te l'enlever.,0,Tous,OUI,
@@ -41,10 +41,10 @@ C39,minus,Flèche recul,↙️,Petite fessée,Tu recules ! Reçois une petite fe
 C40,minus,Flèche recul,↙️,À genoux,"Pour te faire pardonner, mets-toi à genoux et embrasse ses cuisses.",20,Tous,OUI,
 C41,minus,Flèche recul,↙️,Sans les mains,"Tu recules : jusqu'à ton prochain tour, tu ne peux plus utiliser tes mains.",0,Tous,OUI,
 C42,minus,Flèche recul,↙️,Le vêtement perdu,Ton/ta partenaire exige que tu retires {ton vêtement}.,0,Tous,OUI,
-C43,feather,Plume,🪶,Frisson de plume,"Du bout de ta langue ou de doigts très légers, effleure son torse ou sa poitrine.",30,Tous,OUI,
-C44,feather,Plume,🪶,Plume sur les cuisses,"Avec une plume ou le bout des doigts, effleure l'intérieur de ses cuisses.",30,Tous,OUI,
+C43,feather,Plume,🪶,Frisson de plume,"Du bout de ta langue ou de doigts très légers, effleure son torse ou sa poitrine.",30,Tous,OUI,Partenaire sans haut
+C44,feather,Plume,🪶,Plume sur les cuisses,"Avec une plume ou le bout des doigts, effleure l'intérieur de ses cuisses.",30,Tous,OUI,Partenaire sans bas
 C45,feather,Plume,🪶,Le ventre,Effleure son ventre nu du nombril jusqu'à la poitrine.,25,Tous,OUI,Partenaire sans haut
-C46,feather,Plume,🪶,Les reins,Effleure le creux de ses reins et la naissance des fesses.,25,Tous,OUI,
+C46,feather,Plume,🪶,Les reins,Effleure le creux de ses reins et la naissance des fesses.,25,Tous,OUI,Partenaire sans haut
 C47,feather,Plume,🪶,Plume aveugle,"Yeux fermés, il/elle doit deviner quelle partie de son corps tu effleures.",30,Tous,OUI,
 C48,feather,Plume,🪶,Chatouille interdite,"Effleure les zones où il/elle est chatouilleux(se). S'il/elle rit, il/elle retire {son vêtement}.",20,Tous,OUI,Facultatif
 C49,kiss,Baiser,💋,Baiser volé,Assieds-toi sur ses genoux (ou attire-le/la contre toi) pour un baiser torride.,25,Tous,OUI,
@@ -52,7 +52,7 @@ C50,kiss,Baiser,💋,Baiser glacé,Prends un glaçon en bouche puis embrasse son
 C51,kiss,Baiser,💋,Baiser au creux,Embrasse le creux de sa poitrine ou de son torse.,15,Tous,OUI,
 C52,kiss,Baiser,💋,Baiser de feu,"Un baiser fougueux, mains dans ses cheveux, corps collés.",30,Tous,OUI,
 C53,kiss,Baiser,💋,Baiser à l'envers,"Embrasse-le/la à l'envers, comme dans Spider-Man.",15,Tous,OUI,
-C54,kiss,Baiser,💋,Les hanches,"Embrasse ses hanches, juste au-dessus de la ceinture.",20,Tous,OUI,
+C54,kiss,Baiser,💋,Les hanches,"Embrasse ses hanches, juste au-dessus de la ceinture.",20,Tous,OUI,Partenaire sans haut
 C55,massage,Massage,💆,Massage des hanches,"Masse lentement le bas de son dos, ses hanches et ses fesses.",45,Tous,OUI,
 C56,massage,Massage,💆,Massage à l'huile,"Avec un peu d'huile ou de crème, masse son dos nu.",60,Tous,OUI,Partenaire sans haut
 C57,massage,Massage,💆,Les cuisses,Masse l'arrière de ses cuisses en remontant doucement.,45,Tous,OUI,
@@ -71,7 +71,7 @@ C69,goose,Oie,🦢,L'oie gourmande,Lancer doublé ! Choisis une partie de son co
 C70,default,Case normale,💋,Strip au ralenti,"Retire {ton vêtement} le plus lentement possible, en dansant.",30,Tous,OUI,
 C71,default,Case normale,💋,Main experte,Retire-lui {son vêtement} sans jamais quitter ses lèvres.,0,Tous,OUI,
 C72,default,Case normale,💋,Petites morsures,"Mordille doucement sa lèvre inférieure, puis son cou.",20,Tous,OUI,
-C73,default,Case normale,💋,Le souffle descendant,"Souffle de son cou jusqu'à son nombril, sans le/la toucher.",20,Tous,OUI,
+C73,default,Case normale,💋,Le souffle descendant,"Souffle de son cou jusqu'à son nombril, sans le/la toucher.",20,Tous,OUI,Partenaire sans haut
 C74,default,Case normale,💋,Ventre gourmand,Couvre son ventre de baisers.,20,Tous,OUI,Partenaire sans haut
 C75,default,Case normale,💋,Le dos offert,Embrasse son dos de la nuque jusqu'aux reins.,30,Tous,OUI,Partenaire sans haut
 C76,default,Case normale,💋,Zones interdites,"Caresse-le/la partout, sauf sur les zones intimes.",30,Tous,OUI,
