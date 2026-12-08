@@ -217,13 +217,6 @@
         #dice-roll-overlay .dice-scene { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6)); }
         #dice-roll-overlay .dice-cube { transition: none; }
         #dice-roll-overlay.done .dice-scene { filter: drop-shadow(0 0 10px rgba(243, 213, 181, 0.95)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6)); }
-        #dice-roll-text {
-            margin-top: 0.5rem; min-height: 2.4rem;
-            font-size: 1.6rem; font-weight: 800; color: #f3d5b5; text-align: center; padding: 0 1rem;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
-        }
-        #dice-roll-overlay.done #dice-roll-text { animation: diceResultPop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
-        @keyframes diceResultPop { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
         /* Animations SVG Plateau */
         @keyframes pulseGlow {
@@ -3161,7 +3154,7 @@
         // Les cases 1 à 68 sont des tuiles contiguës le long de ce ruban, la case 69 est le cœur central.
         const SVG_NS = "http://www.w3.org/2000/svg";
         // VERSION DE L'APP : à augmenter à chaque développement (affichée en bas de l'accueil et du Menu)
-        const APP_VERSION = "1.23";
+        const APP_VERSION = "1.24";
         const APP_VERSION_DATE = "08/12/2026";
         function showAppVersion() {
             document.querySelectorAll(".app-version").forEach(el => { el.textContent = `v${APP_VERSION} · ${APP_VERSION_DATE}`; });
@@ -4005,7 +3998,7 @@
                 || document.getElementById("dice-cube-ipad")?.innerHTML || "";
             ov = document.createElement("div");
             ov.id = "dice-roll-overlay";
-            ov.innerHTML = `<div class="dice-big-wrap"><div class="dice-scene"><div id="dice-cube-big" class="dice-cube">${facesHtml}</div></div></div><div id="dice-roll-text"></div>`;
+            ov.innerHTML = `<div class="dice-big-wrap"><div class="dice-scene"><div id="dice-cube-big" class="dice-cube">${facesHtml}</div></div></div>`;
             document.body.appendChild(ov);
             return ov;
         }
@@ -4025,8 +4018,6 @@
             // Grand dé au centre
             const ov = getDiceOverlay();
             const big = document.getElementById("dice-cube-big");
-            const txt = document.getElementById("dice-roll-text");
-            txt.textContent = t("status.rolling", { name: player.name });
             ov.classList.remove("done");
             const prev = big.style.transform || "rotateX(0deg) rotateY(0deg) rotateX(0deg) rotateY(0deg)";
             big.style.transform = finalStr;
@@ -4055,7 +4046,6 @@
             }
 
             await sleep(DICE_SPIN_MS);
-            txt.textContent = t("status.rolled", { name: player.name, roll });
             ov.classList.add("done");
             await sleep(DICE_RESULT_MS);
             ov.classList.remove("show");
